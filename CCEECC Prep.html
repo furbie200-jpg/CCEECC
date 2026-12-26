@@ -1,0 +1,2442 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="CCEECC Prep" />
+  <title>CCEECC Prep — 20-Day Electrical Competency Trainer</title>
+  <style>
+    /* =========================================================================
+       DESIGN TOKENS & RESET (Zero external dependencies)
+       ========================================================================= */
+    :root {
+      --bg-app: #0f172a;
+      --bg-nav: #020617;
+      --bg-card: #1e293b;
+      --bg-card-soft: rgba(30, 41, 59, 0.72);
+      --bg-input: #0f172a;
+      --border: #334155;
+      --border-soft: rgba(51, 65, 85, 0.7);
+      --text-main: #f1f5f9;
+      --text-white: #ffffff;
+      --text-muted: #94a3b8;
+      --text-soft: #cbd5e1;
+      --amber: #f59e0b;
+      --amber-light: #fbbf24;
+      --amber-bg: rgba(245, 158, 11, 0.14);
+      --amber-border: rgba(245, 158, 11, 0.4);
+      --emerald: #10b981;
+      --emerald-light: #34d399;
+      --emerald-bg: rgba(16, 185, 129, 0.14);
+      --emerald-border: rgba(16, 185, 129, 0.45);
+      --rose: #f43f5e;
+      --rose-light: #fb7185;
+      --rose-bg: rgba(244, 63, 94, 0.14);
+      --rose-border: rgba(244, 63, 94, 0.5);
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-full: 9999px;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.4);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -webkit-tap-highlight-color: transparent;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    body {
+      padding-bottom: calc(5.2rem + env(safe-area-inset-bottom));
+      min-height: 100vh;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+      touch-action: manipulation;
+    }
+
+    button:disabled {
+      cursor: not-allowed;
+      opacity: 0.55;
+    }
+
+    h1, h2, h3, p, ul { margin: 0; }
+    ul { padding: 0; list-style: none; }
+
+    .mono { font-family: var(--font-mono); }
+    .hidden { display: none !important; }
+    .truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* =========================================================================
+       LAYOUT SHELL & HEADER
+       ========================================================================= */
+    .app-shell {
+      max-width: 680px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(15, 23, 42, 0.94);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border-soft);
+      padding: 12px 16px;
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--amber-bg);
+      border: 1px solid var(--amber-border);
+      color: var(--amber-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text-white);
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .badge {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: var(--radius-full);
+      border: 1px solid transparent;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .badge-amber { background: var(--amber-bg); color: var(--amber-light); border-color: var(--amber-border); }
+    .badge-emerald { background: var(--emerald-bg); color: var(--emerald-light); border-color: var(--emerald-border); }
+    .badge-rose { background: var(--rose-bg); color: var(--rose-light); border-color: var(--rose-border); }
+    .badge-slate { background: var(--border); color: var(--text-soft); border-color: #475569; }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s, color 0.15s;
+    }
+    .icon-btn:hover { background: var(--border); color: var(--text-white); }
+
+    .header-progress {
+      margin-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    @media (min-width: 560px) {
+      .header-progress {
+        flex-direction: row;
+        align-items: center;
+        gap: 16px;
+      }
+    }
+
+    .date-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .date-input {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      border-radius: 7px;
+      padding: 5px 8px;
+      outline: none;
+    }
+    .date-input:focus { border-color: var(--amber); }
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(0.85) sepia(0.25) saturate(2) hue-rotate(5deg);
+      cursor: pointer;
+    }
+
+    .progress-wrap { flex: 1; min-width: 0; }
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.7rem;
+      margin-bottom: 4px;
+      gap: 8px;
+    }
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-full);
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--amber), var(--emerald));
+      transition: width 0.3s ease;
+    }
+    .progress-track.thin { height: 5px; background: var(--bg-app); border: none; }
+    .progress-fill.amber { background: var(--amber); }
+    .progress-fill.emerald { background: var(--emerald); }
+
+    /* =========================================================================
+       MAIN VIEWPORT & COMMON COMPONENTS
+       ========================================================================= */
+    .main-content {
+      flex: 1;
+      padding: 16px;
+    }
+
+    .stack { display: flex; flex-direction: column; gap: 14px; }
+    .stack-sm { display: flex; flex-direction: column; gap: 8px; }
+    .stack-xs { display: flex; flex-direction: column; gap: 5px; }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+    .card-soft {
+      background: var(--bg-card-soft);
+      border: 1px solid var(--border-soft);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+    .card-flush {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+    .card-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-soft);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .section-title {
+      font-size: 0.85rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-white);
+    }
+    .section-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 44px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      transition: background 0.15s, border-color 0.15s, transform 0.08s;
+      text-align: center;
+    }
+    .btn:active:not(:disabled) { transform: scale(0.98); }
+    .btn-sm { min-height: 36px; padding: 6px 12px; font-size: 0.75rem; border-radius: 8px; }
+    .btn-full { width: 100%; }
+
+    .btn-primary { background: var(--amber); color: #020617; }
+    .btn-primary:hover:not(:disabled) { background: var(--amber-light); }
+    .btn-emerald { background: var(--emerald); color: #020617; }
+    .btn-emerald:hover:not(:disabled) { background: var(--emerald-light); }
+    .btn-secondary { background: var(--border); color: var(--text-white); }
+    .btn-secondary:hover:not(:disabled) { background: #475569; }
+    .btn-danger-soft { background: var(--rose-bg); color: var(--rose-light); border: 1px solid var(--rose-border); }
+    .btn-danger-soft:hover:not(:disabled) { background: rgba(244, 63, 94, 0.25); }
+    .btn-danger { background: #e11d48; color: var(--text-white); }
+    .btn-danger:hover:not(:disabled) { background: var(--rose); }
+    .btn-amber-soft { background: var(--amber-bg); color: var(--amber-light); border: 1px solid var(--amber-border); }
+    .btn-emerald-soft { background: var(--emerald-bg); color: var(--emerald-light); border: 1px solid var(--emerald-border); }
+
+    .row { display: flex; align-items: center; gap: 10px; }
+    .row-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .row-wrap { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .grid-matrix-3 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    @media (min-width: 520px) {
+      .grid-matrix-3 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    }
+
+    .info-banner {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 0.78rem;
+      color: var(--text-soft);
+    }
+    .info-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--amber-bg);
+      color: var(--amber-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-soft);
+      margin-bottom: 5px;
+    }
+    .field-input, .field-select {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
+      color: var(--text-white);
+      outline: none;
+      min-height: 44px;
+    }
+    .field-input:focus, .field-select:focus { border-color: var(--amber); }
+    .field-input.computed { border-color: var(--emerald); color: var(--emerald-light); }
+
+    /* =========================================================================
+       PLAN TAB (ACCORDIONS)
+       ========================================================================= */
+    .phase-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+    .phase-card.complete { border-color: var(--emerald-border); }
+
+    .phase-toggle {
+      width: 100%;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+      transition: background 0.15s;
+    }
+    .phase-toggle:hover { background: rgba(51, 65, 85, 0.45); }
+    .phase-chevron {
+      color: var(--text-muted);
+      transition: transform 0.2s ease;
+      flex-shrink: 0;
+    }
+    .phase-chevron.open { transform: rotate(180deg); }
+
+    .phase-body {
+      padding: 12px;
+      border-top: 1px solid var(--border-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .day-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 12px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid var(--border-soft);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .day-item:hover { border-color: #475569; }
+    .day-item.checked {
+      background: rgba(6, 78, 59, 0.22);
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+    .day-checkbox {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--emerald);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .day-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-white);
+    }
+    .day-item.checked .day-title {
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+    .day-desc { font-size: 0.76rem; color: var(--text-soft); margin-top: 3px; }
+    .day-goal { font-size: 0.72rem; color: var(--text-muted); margin-top: 4px; }
+    .day-goal strong { color: #fcd34d; }
+
+    /* =========================================================================
+       ISOLATION TAB
+       ========================================================================= */
+    .segmented {
+      background: var(--bg-app);
+      border: 1px solid var(--border-soft);
+      border-radius: 9px;
+      padding: 4px;
+      display: flex;
+      gap: 4px;
+    }
+    .seg-btn {
+      flex: 1;
+      min-height: 36px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      border-radius: 6px;
+      color: var(--text-muted);
+      transition: background 0.15s, color 0.15s;
+    }
+    .seg-btn.active { background: var(--amber); color: #020617; }
+    .seg-btn:not(.active):hover { color: var(--text-white); }
+
+    .error-banner {
+      background: rgba(136, 19, 55, 0.45);
+      border: 2px solid var(--rose);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      color: #ffe4e6;
+    }
+    .error-banner-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--rose-light);
+      margin-bottom: 4px;
+    }
+    .error-banner p { font-size: 0.78rem; }
+
+    .iso-step {
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-soft);
+      padding: 14px;
+      background: rgba(30, 41, 59, 0.45);
+      opacity: 0.6;
+      transition: all 0.2s;
+    }
+    .iso-step.active {
+      background: var(--bg-card);
+      border-color: var(--amber);
+      opacity: 1;
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.25);
+    }
+    .iso-step.done {
+      background: rgba(6, 78, 59, 0.22);
+      border-color: var(--emerald-border);
+      opacity: 1;
+    }
+
+    .step-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: var(--border);
+      color: var(--text-muted);
+    }
+    .iso-step.active .step-num { background: var(--amber); color: #020617; }
+    .iso-step.done .step-num { background: var(--emerald); color: #020617; }
+
+    .matrix-box {
+      margin-top: 12px;
+      background: rgba(2, 6, 23, 0.7);
+      border: 1px solid var(--amber-border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .meter-readout {
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+    }
+    .pair-btn {
+      min-height: 44px;
+      border-radius: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      background: var(--bg-app);
+      border: 1px solid #475569;
+      color: var(--text-white);
+      transition: all 0.15s;
+    }
+    .pair-btn:hover { border-color: var(--amber); }
+    .pair-btn.checked {
+      background: var(--emerald-bg);
+      border-color: var(--emerald);
+      color: var(--emerald-light);
+    }
+
+    .pick-btn {
+      width: 100%;
+      text-align: left;
+      padding: 14px;
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      border: 1px solid #475569;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .pick-btn:hover { border-color: var(--amber); background: #263449; }
+
+    /* =========================================================================
+       FLASHCARDS TAB
+       ========================================================================= */
+    .pill-strip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .pill-strip::-webkit-scrollbar { display: none; }
+
+    .pill {
+      flex-shrink: 0;
+      min-height: 36px;
+      padding: 6px 14px;
+      border-radius: var(--radius-full);
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: var(--bg-card);
+      color: var(--text-soft);
+      border: 1px solid var(--border);
+      transition: all 0.15s;
+    }
+    .pill.active {
+      background: var(--amber);
+      color: #020617;
+      border-color: var(--amber-light);
+    }
+
+    .perspective { perspective: 1000px; }
+    .flip-inner {
+      position: relative;
+      width: 100%;
+      min-height: 300px;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-style: preserve-3d;
+      cursor: pointer;
+    }
+    .flip-inner.is-flipped { transform: rotateY(180deg); }
+
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      background: var(--bg-card);
+      border: 1px solid #475569;
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow);
+      overflow-y: auto;
+    }
+    .flip-back {
+      transform: rotateY(180deg);
+      border: 2px solid var(--amber-border);
+    }
+
+    .card-note {
+      background: var(--amber-bg);
+      border-left: 3px solid var(--amber);
+      padding: 10px 12px;
+      border-radius: 0 8px 8px 0;
+      font-size: 0.76rem;
+      color: #fde68a;
+      margin-top: 12px;
+    }
+
+    /* =========================================================================
+       QUIZ TAB
+       ========================================================================= */
+    .quiz-opt {
+      width: 100%;
+      text-align: left;
+      padding: 13px 14px;
+      min-height: 48px;
+      border-radius: 10px;
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      font-size: 0.84rem;
+      font-weight: 500;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      transition: all 0.15s;
+    }
+    .quiz-opt:hover:not(:disabled) { background: #263449; border-color: #64748b; }
+    .quiz-opt.correct { background: rgba(6, 78, 59, 0.5); border-color: var(--emerald); color: #d1fae5; }
+    .quiz-opt.wrong { background: rgba(136, 19, 55, 0.5); border-color: var(--rose); color: #ffe4e6; }
+    .quiz-opt.dim { opacity: 0.45; }
+
+    .feedback-box {
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      border: 1px solid transparent;
+    }
+    .feedback-box.correct { background: rgba(6, 78, 59, 0.35); border-color: var(--emerald-border); color: #d1fae5; }
+    .feedback-box.wrong { background: rgba(136, 19, 55, 0.35); border-color: var(--rose-border); color: #ffe4e6; }
+
+    .missed-item {
+      background: var(--bg-app);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-size: 0.78rem;
+      text-align: left;
+    }
+
+    /* =========================================================================
+       TOOLS TAB & TABLES
+       ========================================================================= */
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.76rem;
+      text-align: left;
+    }
+    th {
+      background: rgba(15, 23, 42, 0.8);
+      color: var(--text-muted);
+      text-transform: uppercase;
+      font-size: 0.65rem;
+      letter-spacing: 0.05em;
+      padding: 9px 12px;
+    }
+    td {
+      padding: 10px 12px;
+      border-top: 1px solid var(--border-soft);
+      color: var(--text-soft);
+      vertical-align: middle;
+    }
+    .subhead-row td {
+      background: rgba(15, 23, 42, 0.45);
+      color: var(--amber-light);
+      font-size: 0.66rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 6px 12px;
+    }
+
+    .swatch {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      border: 1px solid #64748b;
+      vertical-align: middle;
+      margin-right: 7px;
+      flex-shrink: 0;
+    }
+    .swatch-wrap { display: inline-flex; align-items: center; }
+    .swatch-earth {
+      background: repeating-linear-gradient(-45deg, #16a34a, #16a34a 4px, #facc15 4px, #facc15 8px);
+    }
+
+    .checklist li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 0.78rem;
+      color: var(--text-soft);
+    }
+    .checklist .tick { color: var(--emerald-light); font-weight: 800; flex-shrink: 0; }
+
+    /* =========================================================================
+       BOTTOM NAVIGATION BAR
+       ========================================================================= */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: rgba(2, 6, 23, 0.96);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border-soft);
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .bottom-nav-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+    }
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 10px 4px;
+      min-height: 58px;
+      color: var(--text-muted);
+      font-size: 0.66rem;
+      font-weight: 700;
+      transition: color 0.15s;
+    }
+    .nav-btn.active { color: var(--amber-light); }
+    .nav-btn:not(.active):hover { color: var(--text-main); }
+
+    /* =========================================================================
+       MODAL
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(2, 6, 23, 0.82);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 390px;
+      padding: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .stat-box {
+      background: var(--bg-app);
+      border: 1px solid var(--border-soft);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.75rem;
+    }
+    .stat-label { display: block; color: var(--text-muted); font-size: 0.68rem; }
+    .stat-val { font-family: var(--font-mono); font-size: 0.95rem; font-weight: 800; color: var(--text-white); }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- ==================== STICKY HEADER ==================== -->
+    <header class="app-header">
+      <div class="header-top">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          </div>
+          <div style="min-width:0;">
+            <h1 class="brand-title truncate">CCEECC Prep</h1>
+            <p class="brand-sub truncate">UK Electrical Competency Trainer</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <span id="countdown-badge" class="badge badge-amber">20 days left</span>
+          <button id="btn-open-settings" class="icon-btn" type="button" aria-label="Settings">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="header-progress">
+        <label class="date-label">
+          <span>Exam date:</span>
+          <input id="exam-date-input" class="date-input" type="date" />
+        </label>
+        <div class="progress-wrap">
+          <div class="progress-meta">
+            <span style="color:var(--text-muted);font-weight:600;">Overall Readiness</span>
+            <span id="overall-progress-text" class="mono" style="color:var(--text-soft);font-weight:700;">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="overall-progress-bar" class="progress-fill" style="width:0%"></div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==================== MAIN VIEWPORT ==================== -->
+    <main class="main-content">
+
+      <!-- TAB 1: PLAN -->
+      <section id="tab-plan" class="tab-panel stack">
+        <div class="card-soft info-banner">
+          <div class="info-icon" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          </div>
+          <div>
+            <strong style="color:var(--text-white);">20–30 minutes a day</strong> builds solid competency. Tick off each day once you hit its goal. Progress saves automatically on this device.
+          </div>
+        </div>
+        <div id="plan-container" class="stack"></div>
+      </section>
+
+      <!-- TAB 2: ISOLATION -->
+      <section id="tab-isolation" class="tab-panel stack hidden">
+        <div class="card stack-sm">
+          <div class="row-between">
+            <div>
+              <h2 class="section-title">Safe Isolation Drill</h2>
+              <p class="section-sub">6-Step Prove–Test–Prove Sequence</p>
+            </div>
+            <div style="text-align:right;">
+              <span style="display:block;font-size:0.62rem;text-transform:uppercase;color:var(--text-muted);letter-spacing:0.05em;">Completed</span>
+              <span id="iso-completed-count" class="mono" style="font-size:0.95rem;font-weight:800;color:var(--emerald-light);">0</span>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-top:4px;">
+            <div class="segmented">
+              <button id="iso-phase-1" class="seg-btn active" type="button">1-Phase (3)</button>
+              <button id="iso-phase-3" class="seg-btn" type="button">3-Phase (10)</button>
+            </div>
+            <div class="segmented">
+              <button id="iso-mode-practice" class="seg-btn active" type="button">Practice</button>
+              <button id="iso-mode-exam" class="seg-btn" type="button">Exam Drill</button>
+            </div>
+          </div>
+
+          <div class="row-between" style="padding-top:4px;">
+            <span id="iso-status-label" class="mono" style="font-size:0.78rem;font-weight:700;color:var(--amber-light);">Step 1 of 6</span>
+            <button id="iso-reset-btn" class="btn btn-secondary btn-sm" type="button">Restart Drill</button>
+          </div>
+        </div>
+
+        <div id="iso-error-banner" class="error-banner hidden">
+          <div class="error-banner-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            Safety Fail — Wrong Sequence
+          </div>
+          <p id="iso-error-text"></p>
+        </div>
+
+        <div id="iso-body" class="stack-sm"></div>
+      </section>
+
+      <!-- TAB 3: CARDS -->
+      <section id="tab-cards" class="tab-panel stack hidden">
+        <div id="card-filters" class="pill-strip"></div>
+
+        <div class="row-between" style="padding:0 2px;font-size:0.75rem;">
+          <div class="row" style="gap:12px;">
+            <span id="card-due-count" class="mono" style="color:var(--amber-light);font-weight:700;">0 due</span>
+            <span id="card-mastered-count" class="mono" style="color:var(--emerald-light);font-weight:700;">0/64 mastered</span>
+          </div>
+          <button id="card-toggle-mode" type="button" style="color:var(--text-soft);text-decoration:underline;font-size:0.75rem;">Show Due Only</button>
+        </div>
+
+        <div id="card-stage"></div>
+
+        <div id="card-controls" class="grid-3 hidden">
+          <button data-rate="again" type="button" class="btn btn-danger-soft" style="flex-direction:column;gap:2px;padding:10px 6px;">
+            <span>Again</span>
+            <span class="mono" style="font-size:0.65rem;opacity:0.85;">Re-queue</span>
+          </button>
+          <button data-rate="hard" type="button" class="btn btn-amber-soft" style="flex-direction:column;gap:2px;padding:10px 6px;">
+            <span>Hard</span>
+            <span class="mono" style="font-size:0.65rem;opacity:0.85;">1 day</span>
+          </button>
+          <button data-rate="good" type="button" class="btn btn-emerald-soft" style="flex-direction:column;gap:2px;padding:10px 6px;">
+            <span>Good</span>
+            <span class="mono" style="font-size:0.65rem;opacity:0.85;">3–7 days</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- TAB 4: QUIZ -->
+      <section id="tab-quiz" class="tab-panel stack hidden">
+        <div id="quiz-container"></div>
+      </section>
+
+      <!-- TAB 5: TOOLS -->
+      <section id="tab-tools" class="tab-panel stack hidden">
+
+        <!-- Ohm's Law & Power Calculator -->
+        <div class="card stack-sm">
+          <div class="row-between">
+            <div>
+              <h2 class="section-title">Ohm’s Law &amp; Power</h2>
+              <p class="section-sub">Enter any 2 values (includes R = V²/P)</p>
+            </div>
+            <span class="badge badge-slate">V=IR · P=VI</span>
+          </div>
+
+          <div style="margin-top:4px;">
+            <p style="font-size:0.7rem;color:var(--text-muted);margin-bottom:6px;font-weight:600;">Commercial Kitchen Presets (1-Phase):</p>
+            <div class="row-wrap">
+              <button type="button" data-preset="boiler" class="btn btn-secondary btn-sm preset-btn">3 kW Boiler</button>
+              <button type="button" data-preset="kettle" class="btn btn-secondary btn-sm preset-btn">2.2 kW Kettle</button>
+              <button type="button" data-preset="element" class="btn btn-secondary btn-sm preset-btn">1.5 kW Element</button>
+              <button type="button" data-preset="toaster" class="btn btn-secondary btn-sm preset-btn">230V Toaster (10A)</button>
+            </div>
+          </div>
+
+          <div class="grid-2" style="margin-top:4px;">
+            <div>
+              <label for="calc-v" class="field-label">Voltage <span class="mono" style="color:var(--amber-light);">(V)</span></label>
+              <input id="calc-v" class="field-input mono" type="number" step="any" min="0" placeholder="e.g. 230" />
+            </div>
+            <div>
+              <label for="calc-i" class="field-label">Current <span class="mono" style="color:var(--amber-light);">(A)</span></label>
+              <input id="calc-i" class="field-input mono" type="number" step="any" min="0" placeholder="e.g. 13.04" />
+            </div>
+            <div>
+              <label for="calc-r" class="field-label">Resistance <span class="mono" style="color:var(--amber-light);">(Ω)</span></label>
+              <input id="calc-r" class="field-input mono" type="number" step="any" min="0" placeholder="e.g. 17.63" />
+            </div>
+            <div>
+              <label for="calc-p" class="field-label">Power <span class="mono" style="color:var(--amber-light);">(W)</span></label>
+              <input id="calc-p" class="field-input mono" type="number" step="any" min="0" placeholder="e.g. 3000" />
+            </div>
+          </div>
+
+          <div class="row" style="margin-top:4px;">
+            <button id="calc-submit" type="button" class="btn btn-primary" style="flex:1;">Calculate</button>
+            <button id="calc-clear" type="button" class="btn btn-secondary">Clear</button>
+          </div>
+          <div id="calc-output" class="feedback-box mono hidden" style="font-size:0.75rem;"></div>
+        </div>
+
+        <!-- Series / Parallel Resistor Calculator -->
+        <div class="card stack-sm">
+          <div class="row-between">
+            <div>
+              <h2 class="section-title">Series &amp; Parallel Resistors</h2>
+              <p class="section-sub">Enter resistor values in Ohms (Ω), separated by commas</p>
+            </div>
+            <span class="badge badge-slate">ΣR · 1/Σ(1/R)</span>
+          </div>
+          <div class="row" style="margin-top:4px;">
+            <input id="res-input" class="field-input mono" type="text" placeholder="e.g. 10, 20, 20" style="flex:1;" />
+            <button id="res-calc-btn" type="button" class="btn btn-primary">Solve</button>
+          </div>
+          <div id="res-output" class="grid-2 hidden" style="margin-top:4px;"></div>
+          <div id="res-error" class="feedback-box wrong hidden" style="font-size:0.75rem;"></div>
+        </div>
+
+        <!-- UK Wiring Colours -->
+        <div class="card-flush">
+          <div class="card-header">
+            <div>
+              <h2 class="section-title">UK Wiring Colours</h2>
+              <p class="section-sub">Harmonised (2004+) vs Legacy Pre-2004</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Conductor</th><th>Harmonised</th><th>Pre-2004</th></tr>
+              </thead>
+              <tbody>
+                <tr class="subhead-row"><td colspan="3">Single-Phase (230V AC)</td></tr>
+                <tr>
+                  <td class="mono" style="font-weight:700;color:var(--text-white);">Line (L)</td>
+                  <td><span class="swatch-wrap"><span class="swatch" style="background:#78350f;"></span>Brown</span></td>
+                  <td><span class="swatch-wrap"><span class="swatch" style="background:#dc2626;"></span>Red</span></td>
+                </tr>
+                <tr>
+                  <td class="mono" style="font-weight:700;color:var(--text-white);">Neutral (N)</td>
+                  <td><span class="swatch-wrap"><span class="swatch" style="background:#2563eb;"></span>Blue</span></td>
+                  <td><span class="swatch-wrap"><span class="swatch" style="background:#000000;"></span>Black</span></td>
+                </tr>
+                <tr>
+                  <td class="mono" style="font-weight:700;color:var(--text-white);">Earth (CPC)</td>
+                  <td><span class="swatch-wrap"><span class="swatch swatch-earth"></span>Green / Yellow</span></td>
+                  <td><span class="swatch-wrap"><span class="swatch swatch-earth"></span>Green / Yellow*</span></td>
+                </tr>
+                <tr class="subhead-row"><td colspan="3">Three-Phase (400V / 230V AC)</td></tr>
+                <tr>
+                  <td class="mono" style="font-weight:700;color:var(--text-white);">L1</td>
+                  <td><span class="swatch-wrap"><span class="swatch" style="background:#78350f;"></span>Brown</span></td>
+                  <td><span class="swatch-wrap"><span class="swatch" style="background:#dc2626;"></span>Red</span></td>
+                </tr>
+                <tr>
+                  <td class="mono" style="font-weight:700;color:var(--text-white);">L2</td>
+                  <td><span class="swatch-wrap"><span class="swatch" style="background:#000000;"></span>Black</span></td>
+                  <td><span class="swatch-wrap"><span class="swatch" style="background:#facc15;"></span>Yellow</span></td>
+                </tr>
+                <tr>
+                  <td class="mono" style="font-weight:700;color:var(--text-white);">L3</td>
+                  <td><span class="swatch-wrap"><span class="swatch" style="background:#94a3b8;"></span>Grey</span></td>
+                  <td><span class="swatch-wrap"><span class="swatch" style="background:#2563eb;"></span>Blue</span></td>
+                </tr>
+                <tr>
+                  <td class="mono" style="font-weight:700;color:var(--text-white);">Neutral (N)</td>
+                  <td><span class="swatch-wrap"><span class="swatch" style="background:#2563eb;"></span>Blue</span></td>
+                  <td><span class="swatch-wrap"><span class="swatch" style="background:#000000;"></span>Black</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p style="padding:8px 12px;font-size:0.7rem;color:#fda4af;background:rgba(136,19,55,0.25);border-top:1px solid var(--border-soft);">
+            <strong>Watch out:</strong> Blue &amp; Black swapped roles in 3-phase! Always verify before touching. (*Solid green pre-1977.)
+          </p>
+        </div>
+
+        <!-- Meter & Test Values Guide -->
+        <div class="card-flush">
+          <div class="card-header">
+            <div>
+              <h2 class="section-title">Meter &amp; Test Values Guide</h2>
+              <p class="section-sub">Tool selection, state &amp; pass/fail thresholds</p>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Tool / Test</th><th>State</th><th>Key Rule / Pass Value</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td style="font-weight:700;color:var(--text-white);">2-Pole Indicator</td>
+                  <td><span class="badge badge-amber" style="font-size:0.62rem;padding:2px 6px;">LIVE / DEAD</span></td>
+                  <td>Only valid tool to prove dead (BS EN 61243-3).</td>
+                </tr>
+                <tr>
+                  <td style="font-weight:700;color:var(--text-white);">Multimeter</td>
+                  <td><span class="badge badge-slate" style="font-size:0.62rem;padding:2px 6px;">V=LIVE · Ω=DEAD</span></td>
+                  <td>Never test Ω/continuity live. Never use to prove dead.</td>
+                </tr>
+                <tr>
+                  <td style="font-weight:700;color:var(--text-white);">Clamp Meter</td>
+                  <td><span class="badge badge-rose" style="font-size:0.62rem;padding:2px 6px;">LIVE</span></td>
+                  <td>Clamp around a <strong>single</strong> conductor only (L &amp; N cancel).</td>
+                </tr>
+                <tr>
+                  <td style="font-weight:700;color:var(--text-white);">Earth Continuity</td>
+                  <td><span class="badge badge-emerald" style="font-size:0.62rem;padding:2px 6px;">DEAD ONLY</span></td>
+                  <td><strong>&le; 0.1 &Omega; + flex resistance</strong> (null/zero test leads first).</td>
+                </tr>
+                <tr>
+                  <td style="font-weight:700;color:var(--text-white);">IR Tester</td>
+                  <td><span class="badge badge-emerald" style="font-size:0.62rem;padding:2px 6px;">DEAD ONLY</span></td>
+                  <td>500V DC (250V DC sensitive/SELV). <strong>&ge; 1.0 M&Omega;</strong> Class I / BS 7671; <strong>&ge; 2.0 M&Omega;</strong> Class II. Disconnect PCBs first.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- GS38 Pre-Use Checklist -->
+        <div class="card stack-sm">
+          <div class="row-between">
+            <h2 class="section-title">HSE GS38 Pre-Use Checklist</h2>
+            <span class="mono" style="font-size:0.68rem;color:var(--amber-light);font-weight:700;">BS EN 61010-031</span>
+          </div>
+          <ul class="checklist stack-xs" style="margin-top:2px;">
+            <li><span class="tick">✓</span><span><strong>Exposed metal tip:</strong> Must <strong>not exceed 4 mm</strong>; <strong>2 mm or less</strong> (or spring-loaded retractable screened probes) is strongly recommended where practicable.</span></li>
+            <li><span class="tick">✓</span><span><strong>Finger barriers:</strong> Fitted to prevent accidental contact with live parts.</span></li>
+            <li><span class="tick">✓</span><span><strong>Fused leads / probes:</strong> HBC/HRC fuses (usually &le; 500 mA for multimeters). <strong>Never</strong> use glass fuses. Low-current fuses can add up to ~2 &Omega; to readings.</span></li>
+            <li><span class="tick">✓</span><span><strong>Shrouded connectors &amp; insulation:</strong> No splits, cracks, kinks, or bare copper; flexible, double-insulated colour-coded leads.</span></li>
+            <li><span class="tick">✓</span><span><strong>CAT rating:</strong> Match supply environment — CAT III 600V+ for fixed commercial catering kit &amp; distribution; CAT IV at origin.</span></li>
+          </ul>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- ==================== FIXED BOTTOM NAV ==================== -->
+  <nav class="bottom-nav" aria-label="Primary Navigation">
+    <div class="bottom-nav-inner">
+      <button type="button" data-tab="plan" class="nav-btn active">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+        <span>Plan</span>
+      </button>
+      <button type="button" data-tab="isolation" class="nav-btn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <span>Isolation</span>
+      </button>
+      <button type="button" data-tab="cards" class="nav-btn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 3H8a2 2 0 0 0-2 2v2h12V5a2 2 0 0 0-2-2z"/></svg>
+        <span>Cards</span>
+      </button>
+      <button type="button" data-tab="quiz" class="nav-btn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        <span>Quiz</span>
+      </button>
+      <button type="button" data-tab="tools" class="nav-btn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+        <span>Tools</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== SETTINGS MODAL ==================== -->
+  <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-box">
+      <div class="row-between">
+        <h3 id="settings-title" style="font-size:1rem;font-weight:800;color:var(--text-white);">Settings &amp; Data</h3>
+        <button id="btn-close-settings" type="button" class="icon-btn" style="width:32px;height:32px;" aria-label="Close">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+
+      <div id="settings-stats" class="grid-2"></div>
+
+      <div class="stack-xs">
+        <button id="btn-export-json" type="button" class="btn btn-secondary btn-full">Export Progress (JSON)</button>
+        <button id="btn-import-json" type="button" class="btn btn-secondary btn-full">Import Progress (JSON)</button>
+        <input id="import-file-input" type="file" accept=".json,application/json" class="hidden" />
+        <button id="btn-reset-progress" type="button" class="btn btn-danger-soft btn-full" style="margin-top:4px;">Reset All Progress</button>
+
+        <div id="reset-confirm-box" class="hidden" style="background:rgba(136,19,55,0.4);border:1px solid var(--rose-border);border-radius:10px;padding:12px;text-align:center;margin-top:4px;">
+          <p style="font-size:0.75rem;color:#ffe4e6;margin-bottom:8px;font-weight:600;">Clear all checked days, flashcards, quiz &amp; drill stats?</p>
+          <div class="grid-2">
+            <button id="btn-confirm-reset" type="button" class="btn btn-danger btn-sm">Yes, Reset</button>
+            <button id="btn-cancel-reset" type="button" class="btn btn-secondary btn-sm">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <p id="settings-feedback" class="hidden" style="text-align:center;font-size:0.76rem;font-weight:600;"></p>
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    (() => {
+      'use strict';
+
+      /* =====================================================================
+       * 1. DATA: 20-DAY STUDY PLAN (6 PHASES)
+       * ===================================================================== */
+      const PLAN_PHASES = [
+        {
+          id: 'p1', range: 'Days 1–4', title: 'Fundamentals & Maths',
+          days: [
+            { day: 1, title: 'The Four Core Quantities & Units', desc: 'Voltage (V), Current (I, A), Resistance (R, Ω), and Power (P, W). Practice converting kW↔W, mA↔A, and MΩ↔Ω.', goal: 'Convert 2.4 kW to W, 30 mA to A, and 1.5 MΩ to Ω cleanly.' },
+            { day: 2, title: 'AC vs DC & UK Mains', desc: 'Compare DC (batteries/PCBs) with AC (mains). UK nominal frequency is 50 Hz. Single-phase (230V) vs three-phase (400V/230V).', goal: 'Recall UK frequency and both 1-phase and 3-phase nominal voltages.' },
+            { day: 3, title: 'Ohm’s Law, Power & R = V²/P', desc: 'Rearrange V = I × R and P = V × I. Use R = V² / P to calculate expected heating element resistance.', goal: 'Calculate current & resistance of a 3 kW boiler at 230V (~13.04 A, ~17.63 Ω).' },
+            { day: 4, title: 'Series & Parallel Resistance', desc: 'Series: R_total = R1 + R2 + ... Parallel: 1/R_total = 1/R1 + 1/R2 + ... Check using the Tools tab.', goal: 'Solve two 20 Ω elements in series (40 Ω) and parallel (10 Ω).' },
+          ]
+        },
+        {
+          id: 'p2', range: 'Days 5–8', title: 'Protection, Wiring & Legislation',
+          days: [
+            { day: 5, title: 'Earthing, Class I vs Class II', desc: 'How a protective earth (CPC) clears a fault on metal casings (Class I) vs double insulation (Class II, square-in-square).', goal: 'Identify Class I and Class II symbols on two real appliances.' },
+            { day: 6, title: 'Fuses, MCBs, RCDs & RCBOs', desc: 'Fuses/MCBs protect cables/equipment; 30 mA RCDs protect people from shock; RCBO = MCB + RCD.', goal: 'Match overload, short circuit, and earth fault to the right protective device.' },
+            { day: 7, title: 'UK Wiring Colours', desc: 'Harmonised (2004+) vs legacy pre-2004 colours for 1-phase and 3-phase supplies.', goal: 'Name the two colours (Blue & Black) that swapped roles in 3-phase.' },
+            { day: 8, title: 'EAWR 1989, HASAWA & PUWER', desc: 'EAWR Regs 4, 12, 13, 14 (3 live-working conditions), 15, 16. Overview of HASAWA 1974 and PUWER 1998.', goal: 'Recite the 3 conditions under EAWR Reg 14 allowing live work.' },
+          ]
+        },
+        {
+          id: 'p3', range: 'Days 9–12', title: 'Safe Isolation & Meters',
+          days: [
+            { day: 9, title: '6-Step Prove–Test–Prove & LOTO', desc: 'Identify → Switch off → Lock off (unique padlock, pocket key, tag) → Prove → Test dead → Re-prove.', goal: 'Complete 2 guided runs in the Isolation simulator (1-phase).' },
+            { day: 10, title: 'Test Matrices (3 & 10 Checks)', desc: 'Single-phase: 3 checks (L-N, L-E, N-E). Three-phase: 10 checks (L1-L2, L2-L3, L1-L3, L1/L2/L3-N, L1/L2/L3-E, N-E).', goal: 'Pass one 1-phase and one 3-phase Exam Drill with zero safety fails.' },
+            { day: 11, title: 'HSE GS38 & Test Meters', desc: 'Max 4 mm tip (≤2 mm recommended), finger barriers, HBC/HRC fuses ≤500 mA (no glass), BS EN 61010-031 / 61243-3.', goal: 'Explain why you never use a multimeter or volt stick to prove dead.' },
+            { day: 12, title: 'CAT/IP Ratings & Body Hazards', desc: 'CAT I–IV overvoltage ratings. IP codes (solids 0–6, liquids 0–9K). 50 Hz AC body-current thresholds (1–100+ mA).', goal: 'Decode IP2X, IP44, and IP65, and state the ~10–15 mA let-go threshold.' },
+          ]
+        },
+        {
+          id: 'p4', range: 'Days 13–16', title: 'Circuits, 3-Phase & Components',
+          days: [
+            { day: 13, title: 'Star vs Delta (3-Phase)', desc: 'Star: V_L = √3 × V_P, I_L = I_P. Delta: V_L = V_P, I_L = √3 × I_P. Neutral current on balanced vs unbalanced loads.', goal: 'Explain why 230V × √3 ≈ 400V and when neutral current is zero.' },
+            { day: 14, title: 'Elements, Thermostats & Simmerstats', desc: 'Heating elements, cycling thermostats, manual-reset hi-limits, and energy regulators (simmerstats) pulsing power.', goal: 'Distinguish between a cycling thermostat, hi-limit, and simmerstat.' },
+            { day: 15, title: 'Contactors, Microswitches & Transformers', desc: 'Contactor A1/A2 coil, power contacts, NO (13/14) & NC (21/22) auxiliaries. Microswitch COM/NO/NC. 24V transformers.', goal: 'Identify coil terminals vs auxiliary terminals on a contactor.' },
+            { day: 16, title: 'Capacitors & Ladder Diagrams', desc: 'Motor start/run capacitors: safe discharge with a bleed resistor (never a screwdriver!), test in µF. Trace fryer/boiler circuits.', goal: 'State the safe procedure to discharge and test a motor capacitor.' },
+          ]
+        },
+        {
+          id: 'p5', range: 'Days 17–19', title: 'Drills, Test Values & Faults',
+          days: [
+            { day: 17, title: 'Pass/Fail Test Values', desc: 'Earth continuity (≤0.1 Ω + flex, null leads). IR: 500V DC (250V DC SELV/sensitive), ≥1.0 MΩ Class I, ≥2.0 MΩ Class II.', goal: 'Explain how moisture in mineral-insulated heating elements affects IR.' },
+            { day: 18, title: 'Fault-Finding & Scenarios', desc: 'Open circuit (OL), short circuit (~0 Ω), earth fault (low Ω to casing). Practice diagnosing RCD trips & hi-limit lockouts.', goal: 'Take a 20-question Quiz focusing on Catering & Fault-Finding.' },
+            { day: 19, title: 'Full Mixed Mock Exam', desc: 'Run a 20-question All-Categories quiz and clear all due flashcards.', goal: 'Score 80%+ on the mock quiz and pass a 3-phase Exam Drill.' },
+          ]
+        },
+        {
+          id: 'p6', range: 'Day 20', title: 'Light Taper',
+          days: [
+            { day: 20, title: 'Quick Skim & Rest', desc: '10-minute skim of Prove–Test–Prove, GS38, wiring colours, and EAWR Reg 14. Nothing new. Pack ID/PPE if required.', goal: 'Stop early and get a full night’s sleep — you’re ready.' },
+          ]
+        }
+      ];
+
+      /* =====================================================================
+       * 2. DATA: SAFE ISOLATION
+       * ===================================================================== */
+      const ISO_STEPS = [
+        { num: 1, short: 'Identify & Permission', text: 'Identify the exact circuit/appliance to be isolated and get permission to switch it off.' },
+        { num: 2, short: 'Switch Off Supply', text: 'Switch off the supply at the local isolator or distribution board MCB.' },
+        { num: 3, short: 'Lock Off (LOTO) & Tag', text: 'Lock off with a unique padlock, pocket the key, and attach a warning tag.' },
+        { num: 4, short: 'Prove Voltage Indicator', text: 'Prove your GS38 two-pole voltage indicator on a known live source (proving unit).' },
+        { num: 5, short: 'Test Dead (All Pairs)', text: 'Test every required conductor combination is dead using the two-pole indicator.' },
+        { num: 6, short: 'Re-Prove Indicator', text: 'Re-prove the two-pole voltage indicator on the proving unit to confirm it still works.' },
+      ];
+
+      const ISO_PAIRS = {
+        1: ['L–N', 'L–E', 'N–E'],
+        3: ['L1–L2', 'L2–L3', 'L1–L3', 'L1–N', 'L2–N', 'L3–N', 'L1–E', 'L2–E', 'L3–E', 'N–E']
+      };
+
+      /* =====================================================================
+       * 3. DATA: 64 FLASHCARDS (Original 28 IDs preserved + 36 new)
+       * ===================================================================== */
+      const FLASHCARDS = [
+        // --- Fundamentals & Maths (9) ---
+        { id: 'c01', cat: 'Fundamentals & Maths', q: 'Define Voltage (V), Current (I), Resistance (R), and Power (P).', a: 'Voltage: electrical pressure (Volts). Current: flow rate of charge (Amps). Resistance: opposition to flow (Ohms, Ω). Power: rate of energy used (Watts).', note: 'Current is the quantity that generates heat and causes electric shock.' },
+        { id: 'c02', cat: 'Fundamentals & Maths', q: 'What are Ohm’s Law and the Electrical Power formula?', a: 'Ohm’s Law: V = I × R. Power Formula: P = V × I.', note: 'From these you can also derive P = I²R and P = V²/R.' },
+        { id: 'c03', cat: 'Fundamentals & Maths', q: 'What is the difference between AC and DC, and what is UK mains frequency?', a: 'AC (Alternating Current) reverses direction periodically — UK mains is 50 Hz. DC (Direct Current) flows in one direction only.', note: 'Kit receives AC mains; internal PCBs and sensors typically run on low-voltage DC.' },
+        { id: 'c04', cat: 'Fundamentals & Maths', q: 'State the nominal UK single-phase and three-phase mains voltages.', a: 'Single-phase: 230V (L–N and L–E). Three-phase: 400V between any two phases (L1–L2–L3), and 230V between any single phase and Neutral/Earth.', note: 'Check the rating plate: 1~ means single-phase, 3~ means three-phase.' },
+        { id: 'c05', cat: 'Fundamentals & Maths', q: 'How much current does a 3 kW single-phase (230V) water boiler draw?', a: '13.04 Amps (I = P / V = 3000 / 230).', note: 'That is why 3 kW is the practical max for a standard UK 13 A plug-top appliance.' },
+        { id: 'c29', cat: 'Fundamentals & Maths', q: 'What is the formula for checking a heating element’s expected resistance from its rating plate?', a: 'R = V² / P (Voltage squared divided by Power in Watts).', note: 'Example: A 2.3 kW 230V element should measure roughly 230² / 2300 = 23 Ω.' },
+        { id: 'c30', cat: 'Fundamentals & Maths', q: 'How do you calculate total resistance in a SERIES circuit?', a: 'Add all individual resistances together: R_total = R1 + R2 + R3...', note: 'Total resistance in series is always GREATER than the largest individual resistor.' },
+        { id: 'c31', cat: 'Fundamentals & Maths', q: 'How do you calculate total resistance in a PARALLEL circuit?', a: '1 / R_total = 1/R1 + 1/R2 + 1/R3... (For two resistors: (R1 × R2) / (R1 + R2)).', note: 'Total resistance in parallel is always SMALLER than the smallest individual resistor.' },
+        { id: 'c32', cat: 'Fundamentals & Maths', q: 'Convert: 1 kW to W, 1 mA to A, and 1 MΩ to Ω.', a: '1 kW = 1,000 W (×10³). 1 mA = 0.001 A (÷1,000). 1 MΩ = 1,000,000 Ω (×10⁶).', note: 'Always convert to base units (V, A, Ω, W) before plugging into V=IR or P=VI.' },
+
+        // --- Protection & Wiring (7) ---
+        { id: 'c06', cat: 'Protection & Wiring', q: 'What is the difference between a Fuse and an MCB, and what do they protect?', a: 'Both protect cables and equipment from overload and short circuits. A fuse melts (single-use); an MCB trips and is resettable.', note: 'Neither is designed primarily to protect people from fatal electric shock.' },
+        { id: 'c07', cat: 'Protection & Wiring', q: 'What does an RCD protect, and what is its typical trip rating?', a: 'An RCD (Residual Current Device) protects people from electric shock. Typically rated at 30 mA for additional protection.', note: 'Monitors balance between Live and Neutral; if ≥30 mA leaks to Earth, it trips in milliseconds.' },
+        { id: 'c08', cat: 'Protection & Wiring', q: 'What is an RCBO?', a: 'Residual Current Breaker with Overcurrent protection — combines an MCB and an RCD into a single device.', note: 'Protects both the circuit/cable (overload & short circuit) and people (earth leakage/shock).' },
+        { id: 'c09', cat: 'Protection & Wiring', q: 'What is a Class I appliance?', a: 'An appliance with basic insulation and exposed metal parts connected to a protective Earth (CPC).', note: 'If a live wire touches the casing, the earth path creates a high fault current that trips the fuse/MCB.' },
+        { id: 'c10', cat: 'Protection & Wiring', q: 'What is a Class II appliance and what is its symbol?', a: 'Double-insulated (or reinforced-insulation) appliance requiring no earth connection. Symbol: a square within a square.', note: 'Common on handheld blenders and plastic-bodied small appliances.' },
+        { id: 'c11', cat: 'Protection & Wiring', q: 'List UK harmonised vs pre-2004 wiring colours (1-phase & 3-phase).', a: '1-ph: L Brown (Red), N Blue (Black), E Green/Yellow. 3-ph: L1 Brown (Red), L2 Black (Yellow), L3 Grey (Blue), N Blue (Black).', note: 'Critical hazard: Black moved from Neutral to L2; Blue moved from L3 to Neutral.' },
+        { id: 'c33', cat: 'Protection & Wiring', q: 'What is the difference between an overload and a short circuit?', a: 'Overload: excessive current drawn by too much load in a healthy circuit. Short circuit: negligible-resistance fault between L–N (or L–L) causing massive instantaneous current.', note: 'Overloads trip thermally (slowly); short circuits trip magnetically (instantly).' },
+
+        // --- Safe Isolation (8) ---
+        { id: 'c12', cat: 'Safe Isolation', q: 'Recite the 6-step Prove–Test–Prove Safe Isolation procedure.', a: '1. Identify & get permission. 2. Switch off. 3. Lock off (LOTO) & tag, pocket key. 4. Prove indicator on proving unit. 5. Test all conductor pairs dead. 6. Re-prove indicator.', note: 'Forgetting Step 6 means you cannot be sure the tester didn’t fail during the test.' },
+        { id: 'c13', cat: 'Safe Isolation', q: 'Why must you NEVER use a multimeter, volt stick, or neon screwdriver to prove dead?', a: 'Multimeters can be set to the wrong range/port. Volt sticks are unreliable (non-contact, miss shielded cables). Neon screwdrivers pass current through your body and fail silently.', note: 'Only a GS38-compliant two-pole voltage indicator (BS EN 61243-3) is acceptable.' },
+        { id: 'c14', cat: 'Safe Isolation', q: 'Under HSE GS38, what is the maximum exposed metal probe tip length?', a: 'It MUST NOT exceed 4 mm. 2 mm or less (or spring-loaded retractable screened probes) is strongly recommended where practicable.', note: 'Shorter tips reduce the risk of accidentally bridging adjacent live terminals.' },
+        { id: 'c15', cat: 'Safe Isolation', q: 'What are the HSE GS38 requirements for test lead fuses and finger barriers?', a: 'Finger barriers must be fitted. Leads/probes should use HBC/HRC fuses (usually ≤ 500 mA for multimeters) — NEVER glass fuses.', note: 'Low-current probe fuses can add up to ~2 Ω to low-resistance readings.' },
+        { id: 'c16', cat: 'Safe Isolation', q: 'What British Standards apply to GS38 probe assemblies and two-pole voltage detectors?', a: 'BS EN 61010-031 covers probe assemblies; BS EN 61243-3 covers two-pole voltage detectors.', note: 'Check that your meter and leads also carry the right CAT rating (II, III, or IV).' },
+        { id: 'c17', cat: 'Safe Isolation', q: 'How many dead-test checks are required for single-phase vs three-phase?', a: 'Single-phase: 3 checks (L–N, L–E, N–E). Three-phase (with N & E): 10 checks (L1–L2, L2–L3, L1–L3, L1/L2/L3–N, L1/L2/L3–E, N–E).', note: 'Never assume Neutral is dead — a broken or borrowed neutral can be live.' },
+        { id: 'c34', cat: 'Safe Isolation', q: 'In LOTO, what if multiple engineers are working on the same isolated appliance?', a: 'Use a multi-lock hasp so each engineer attaches their own unique padlock and keeps their own key.', note: 'Power cannot be restored until the last person removes their personal padlock.' },
+        { id: 'c35', cat: 'Safe Isolation', q: 'Why should you use a dedicated proving unit instead of a known live socket if one is unavailable?', a: 'A proving unit is safest because it prevents exposing yourself to live mains and confirms all LED/voltage bands work even when the whole building is isolated.', note: 'Check your proving unit matches your two-pole tester’s voltage range.' },
+
+        // --- Legislation (8) ---
+        { id: 'c36', cat: 'Legislation', q: 'What does EAWR 1989 stand for, and is it statutory law?', a: 'Electricity at Work Regulations 1989. Yes — it is statutory law; breaching it is a criminal offence.', note: 'It applies to all workplaces, employers, self-employed persons, and employees in Great Britain.' },
+        { id: 'c37', cat: 'Legislation', q: 'What does EAWR 1989 Regulation 4 cover?', a: 'Systems, work activities, and protective equipment must be constructed, maintained, and carried out so as to prevent danger, so far as is reasonably practicable.', note: 'Includes ensuring your test leads and PPE are suitable and maintained in good condition.' },
+        { id: 'c38', cat: 'Legislation', q: 'What does EAWR 1989 Regulation 12 require?', a: 'Suitable means (including where appropriate methods of identifying circuits) must be available for cutting off the supply of electrical energy and for isolation.', note: 'Requires accessible, clearly labelled isolators and circuit breakers.' },
+        { id: 'c39', cat: 'Legislation', q: 'What does EAWR 1989 Regulation 13 require?', a: 'Precautions for work on equipment made dead: adequate precautions must be taken to prevent electrical equipment which has been made dead from becoming electrically charged during work.', note: 'This is the legal basis for Lock-Off / Tag-Out (LOTO) and Safe Isolation.' },
+        { id: 'c40', cat: 'Legislation', q: 'State the 3 conditions under EAWR 1989 Regulation 14 required before working live.', a: '1. It is unreasonable in all circumstances for it to be dead. 2. It is reasonable in all circumstances to work on/near it while live. 3. Suitable precautions (including protective equipment) are taken to prevent injury.', note: 'ALL THREE conditions must be met — convenience or saving time is never a valid excuse.' },
+        { id: 'c41', cat: 'Legislation', q: 'What does EAWR 1989 Regulation 15 cover?', a: 'Working space, access, and lighting: adequate working space, adequate means of access, and adequate lighting must be provided at all electrical equipment on which work is done.', note: 'Don’t squeeze behind a dark, cramped range to test live terminals.' },
+        { id: 'c42', cat: 'Legislation', q: 'What does EAWR 1989 Regulation 16 state?', a: 'No person shall be engaged in any work activity where technical knowledge or experience is necessary to prevent danger/injury, unless they possess such knowledge/experience or are under adequate supervision.', note: 'If a job is beyond your competence, stop and escalate — that is a legal duty.' },
+        { id: 'c43', cat: 'Legislation', q: 'Summarise HASAWA 1974 and PUWER 1998.', a: 'HASAWA 1974: overarching law placing duties on employers to ensure safety and on employees to take reasonable care. PUWER 1998: ensures work equipment is safe, suitable, maintained, and inspected.', note: 'PUWER covers both the kitchen appliances and the tools/meters you use to fix them.' },
+
+        // --- Test Values & Meters (8) ---
+        { id: 'c18', cat: 'Test Values & Meters', q: 'What is the primary job of a two-pole voltage indicator?', a: 'Proving dead (confirming absence of voltage) during safe isolation, plus checking for presence of live voltage.', note: 'Always prove before and after testing using a known live source.' },
+        { id: 'c19', cat: 'Test Values & Meters', q: 'When using a multimeter, which measurements are done LIVE vs DEAD?', a: 'Voltage = LIVE. Resistance (Ω) and continuity = DEAD ONLY.', note: 'Measuring resistance on a live circuit can blow the meter fuse or destroy the meter.' },
+        { id: 'c20', cat: 'Test Values & Meters', q: 'What is the golden rule when measuring current with a clamp meter?', a: 'Clamp around a SINGLE conductor only (e.g. just the Live).', note: 'Clamping around the whole flex puts L and N together — their magnetic fields cancel out to ~0 A.' },
+        { id: 'c21', cat: 'Test Values & Meters', q: 'What safety precautions apply before using an Insulation Resistance (IR) tester?', a: 'Circuit must be DEAD (safely isolated) and sensitive electronics/PCBs must be disconnected first.', note: 'IR testers inject high DC voltage (commonly 500V DC) which can destroy PCBs.' },
+        { id: 'c44', cat: 'Test Values & Meters', q: 'What is the typical pass threshold for Earth Continuity on a Class I appliance?', a: '≤ 0.1 Ω plus the resistance of the supply flex (R).', note: 'Always null/zero your test leads (or subtract their resistance) before recording the reading.' },
+        { id: 'c45', cat: 'Test Values & Meters', q: 'Why must you null (zero) your test leads before a low-resistance continuity test?', a: 'To remove the resistance of the test leads and their GS38 fuses from the final measurement.', note: 'Un-nulled leads can easily add 0.2 Ω to 2.0 Ω and cause a false fail.' },
+        { id: 'c46', cat: 'Test Values & Meters', q: 'What test voltage and minimum pass values apply to Insulation Resistance (IR)?', a: '500V DC for 230/400V circuits (250V DC for sensitive/SELV). Minimum: ≥ 1.0 MΩ for Class I / BS 7671; ≥ 2.0 MΩ for Class II.', note: 'If a circuit contains surge protection or delicate boards, disconnect them or drop to 250V DC.' },
+        { id: 'c47', cat: 'Test Values & Meters', q: 'How does moisture affect mineral-insulated heating elements during IR testing?', a: 'Magnesium oxide insulation is hygroscopic (absorbs moisture). Damp elements show low IR (often < 1.0 MΩ) and trip RCDs.', note: 'Common on newly stored spares or kit left unused in damp kitchens; sometimes they can be dried out safely.' },
+
+        // --- Ratings & Hazards (8) ---
+        { id: 'c48', cat: 'Ratings & Hazards', q: 'What do overvoltage categories CAT I and CAT II cover?', a: 'CAT I: protected electronic circuits (signal level, battery gear). CAT II: single-phase plug-in loads connected to socket outlets (e.g. kettle, toaster).', note: 'Higher CAT numbers indicate closer proximity to the mains origin and higher transient energy.' },
+        { id: 'c49', cat: 'Ratings & Hazards', q: 'What do overvoltage categories CAT III and CAT IV cover?', a: 'CAT III: fixed building wiring, distribution boards, and permanently connected commercial appliances. CAT IV: origin of the installation (utility meter, main intake).', note: 'A CAT III 600V+ meter is the standard choice for commercial catering engineers.' },
+        { id: 'c50', cat: 'Ratings & Hazards', q: 'What do the two digits in an IP (Ingress Protection) rating represent?', a: 'First digit (0–6): protection against solid objects/dust. Second digit (0–9K): protection against liquids/water.', note: 'An "X" means that category was not tested/rated (e.g. IP2X).' },
+        { id: 'c51', cat: 'Ratings & Hazards', q: 'What do IP2X, IP44, and IP65 mean?', a: 'IP2X: finger-proof (>12.5 mm solids). IP44: solids >1 mm & water splashes from any direction. IP65: dust-tight & low-pressure water jets.', note: 'IP65+ is ideal for wash-down areas in commercial kitchens; IPX9K is high-pressure hot jets.' },
+        { id: 'c52', cat: 'Ratings & Hazards', q: 'What happens at ~1 mA and ~10–15 mA of 50 Hz AC through the human body?', a: '~1 mA: threshold of perception (faint tingle). ~10–15 mA: "let-go" threshold — muscles contract involuntarily and you cannot release the conductor.', note: '50 Hz AC is especially dangerous because it closely interacts with muscle and heart rhythms.' },
+        { id: 'c53', cat: 'Ratings & Hazards', q: 'What happens at ~30 mA and 50–100+ mA of 50 Hz AC through the human body?', a: '~30 mA: severe shock, respiratory arrest possible (matches standard RCD trip rating). 50–100+ mA: ventricular fibrillation (potentially fatal cardiac arrest).', note: 'Severity depends on current magnitude, pathway through the body, and duration.' },
+        { id: 'c54', cat: 'Ratings & Hazards', q: 'Why is the skin resistance of a catering engineer often lower in a kitchen?', a: 'Water, steam, sweat, and grease dramatically lower skin contact resistance, allowing much higher current to flow at the same voltage.', note: 'By Ohm’s Law (I = V/R), dropping R increases I.' },
+        { id: 'c55', cat: 'Ratings & Hazards', q: 'Besides electric shock, name two other major electrical hazards.', a: 'Electrical burns (direct contact or arc flash) and fire/explosion (overheating, loose connections, short circuits).', note: 'Secondary injuries (like falling off a step ladder after a small shock) are also common.' },
+
+        // --- 3-Phase & Circuits (8) ---
+        { id: 'c22', cat: '3-Phase & Circuits', q: 'How do Series and Parallel circuits differ?', a: 'Series: single path — if one component opens, the whole circuit stops. Parallel: multiple branches — each gets full mains voltage independently.', note: 'Safety switches/hi-limits go in series; multiple heating elements usually go in parallel.' },
+        { id: 'c56', cat: '3-Phase & Circuits', q: 'In a STAR (Wye) 3-phase connection, what are the voltage and current relationships?', a: 'V_Line = √3 × V_Phase (400V ≈ 1.732 × 230V). I_Line = I_Phase.', note: 'Each element/winding in a Star load receives 230V (phase voltage) to the central star/neutral point.' },
+        { id: 'c57', cat: '3-Phase & Circuits', q: 'In a DELTA 3-phase connection, what are the voltage and current relationships?', a: 'V_Line = V_Phase (400V). I_Line = √3 × I_Phase.', note: 'Delta requires NO neutral wire; each winding/element connects directly across two 400V phases.' },
+        { id: 'c58', cat: '3-Phase & Circuits', q: 'What is the value of √3 and why does it appear in 3-phase UK supplies?', a: '√3 ≈ 1.732. Because the three phases are separated by 120° electrically, 230V × 1.732 ≈ 400V line-to-line.', note: 'You do not simply double 230V to get 460V because the phases peak at different times.' },
+        { id: 'c59', cat: '3-Phase & Circuits', q: 'What happens to the Neutral current in a balanced vs unbalanced 3-phase Star load?', a: 'Balanced load (equal current on L1, L2, L3): Neutral current is 0 A (they cancel out). Unbalanced load: Neutral carries the imbalance (out-of-balance) current.', note: 'A lost/open neutral on an unbalanced 3-phase Star load can cause dangerous voltage swings.' },
+        { id: 'c28', cat: '3-Phase & Circuits', q: 'Contrast Open Circuit, Short Circuit, and Earth Fault.', a: 'Open circuit: broken path (∞ Ω / OL, nothing works). Short circuit: L–N touch (~0 Ω, trips fuse/MCB). Earth fault: L touches Earth (low Ω to casing, trips RCD/MCB).', note: 'Moisture inside a heating element is a classic cause of earth faults.' },
+        { id: 'c60', cat: '3-Phase & Circuits', q: 'What happens if you accidentally wire a 230V Star-rated heating element in Delta on a 400V supply?', a: 'It receives 400V instead of 230V — roughly 3 times its rated power — and will rapidly overheat and burn out.', note: 'Always check the terminal block bridge configuration against the manufacturer’s diagram.' },
+        { id: 'c61', cat: '3-Phase & Circuits', q: 'In a single-phase parallel circuit with three 230V heating elements, what voltage is across each element?', a: '230V (full supply voltage) across every branch.', note: 'If one element fails open circuit, the other two keep working at full power.' },
+
+        // --- Catering Components (8) ---
+        { id: 'c23', cat: 'Catering Components', q: 'How does a heating element behave electrically?', a: 'As a large, intentional resistor that converts electrical energy directly into heat.', note: 'A healthy 3 kW 230V element reads ~17.6 Ω. An OL reading means it is burned out.' },
+        { id: 'c24', cat: 'Catering Components', q: 'What is the difference between a control thermostat and a hi-limit thermostat?', a: 'Control thermostat cycles on/off automatically to hold target temperature. Hi-limit is a safety cutoff (usually manual reset) that trips if the control stat fails.', note: 'If a hi-limit has tripped, find out WHY it overheated before simply resetting it.' },
+        { id: 'c25', cat: 'Catering Components', q: 'What do NO and NC mean on a switch or relay?', a: 'NO = Normally Open (open at rest; closes when actuated). NC = Normally Closed (closed at rest; opens when actuated).', note: 'Safety interlocks and hi-limits are typically NC so they open to cut power during a fault.' },
+        { id: 'c26', cat: 'Catering Components', q: 'What does a contactor do, and what are its standard terminal markings?', a: 'Uses a small control coil (A1/A2) to pull in heavy-duty power contacts (L1/T1, L2/T2, L3/T3). Auxiliary contacts: NO = 13/14, NC = 21/22.', note: 'Test coil resistance (dead) across A1–A2; check supply voltage across A1–A2 when calling.' },
+        { id: 'c27', cat: 'Catering Components', q: 'What is a solenoid valve?', a: 'An electrically operated valve that uses a coil to open or close the flow of water or gas.', note: 'Test coil resistance (dead) for open circuit, or check supply voltage at coil terminals when calling.' },
+        { id: 'c62', cat: 'Catering Components', q: 'How does a simmerstat (energy regulator) control heat on a boiling top or hotplate?', a: 'A small internal heater warms a bimetallic strip, pulsing FULL mains power on and off at an adjustable duty cycle (time-proportioning).', note: 'It does NOT vary the voltage like a dimmer switch; it cycles full power on/off.' },
+        { id: 'c63', cat: 'Catering Components', q: 'How do you identify and test a door-interlock microswitch (COM/NO/NC)?', a: 'Isolate first. Measure continuity between COM–NC (closed at rest, opens when pressed) and COM–NO (open at rest, closes when pressed).', note: 'Microswitches fail frequently due to grease ingress, steam, or worn actuator levers.' },
+        { id: 'c64', cat: 'Catering Components', q: 'How do you safely handle and test a motor start/run capacitor?', a: 'Isolate, then discharge safely using a suitable insulated bleed resistor (e.g. 1–10 kΩ, 2–5 W) — NEVER short with a screwdriver! Verify 0V DC, disconnect one lead, and test in µF.', note: 'A healthy capacitor should be within its printed tolerance (typically ±5% or ±10%). Also check for bulging/leaking.' },
+      ];
+
+      /* =====================================================================
+       * 4. DATA: 75-QUESTION QUIZ BANK (8 Categories)
+       * ===================================================================== */
+      const QUIZ_BANK = [
+        // --- Safe Isolation & GS38 (10) ---
+        { cat: 'Safe Isolation & GS38', q: 'Under HSE GS38, what is the absolute maximum permitted length of exposed metal on a test probe tip?', opts: ['1 mm', '2 mm', '4 mm', '6 mm'], ans: 2, exp: 'GS38 states exposed metal tips MUST NOT exceed 4 mm, with 2 mm or less strongly recommended where practicable.' },
+        { cat: 'Safe Isolation & GS38', q: 'Which instrument is the ONLY acceptable tool for proving dead during safe isolation?', opts: ['Digital multimeter', 'Non-contact volt stick', 'GS38 two-pole voltage indicator', 'Neon screwdriver'], ans: 2, exp: 'A GS38-compliant two-pole voltage indicator (BS EN 61243-3) is the only valid tool for proving dead.' },
+        { cat: 'Safe Isolation & GS38', q: 'What is the final step (Step 6) of the Prove–Test–Prove safe isolation procedure?', opts: ['Remove the warning tag', 'Re-prove the indicator on the proving unit', 'Switch the isolator back on', 'Measure insulation resistance'], ans: 1, exp: 'You must re-prove on the known live source to verify the indicator did not fail during the dead test.' },
+        { cat: 'Safe Isolation & GS38', q: 'How many conductor pair checks are required to prove dead on a 3-phase (with N & E) supply?', opts: ['3', '6', '9', '10'], ans: 3, exp: '10 checks: L1–L2, L2–L3, L1–L3, L1/L2/L3–N, L1/L2/L3–E, and N–E.' },
+        { cat: 'Safe Isolation & GS38', q: 'What type of fuse should be fitted inside GS38 multimeter test probes/leads?', opts: ['Standard glass fuse', 'HBC/HRC fuse (usually ≤ 500 mA)', '13 A plug fuse', 'No fuse is required'], ans: 1, exp: 'GS38 specifies HBC/HRC fuses (usually ≤ 500 mA for multimeters). Never use glass fuses.' },
+        { cat: 'Safe Isolation & GS38', q: 'Which British Standard covers two-pole voltage detectors?', opts: ['BS 1363', 'BS EN 61243-3', 'BS 7671', 'BS EN 60898'], ans: 1, exp: 'BS EN 61243-3 covers two-pole voltage detectors; BS EN 61010-031 covers probe assemblies.' },
+        { cat: 'Safe Isolation & GS38', q: 'After locking off an isolator with a unique padlock during LOTO, where should the key go?', opts: ['Left in the padlock', 'Handed to the head chef', 'Kept in your own pocket', 'Taped to the fuse board'], ans: 2, exp: 'The person working on the equipment keeps their unique padlock key on their person at all times.' },
+        { cat: 'Safe Isolation & GS38', q: 'What can a low-current GS38 probe fuse add to a low-resistance meter reading?', opts: ['Nothing at all', 'Up to ~2 Ω', 'Up to 50 Ω', 'Up to 500 Ω'], ans: 1, exp: 'Low-current HBC/HRC fuses in test leads can add up to ~2 Ω, so always null leads before continuity checks.' },
+        { cat: 'Safe Isolation & GS38', q: 'Two engineers must work on the same isolated combi oven. How should they lock it off?', opts: ['Share one padlock and leave the key on top', 'Use a multi-lock hasp so each fits their own padlock', 'Just attach two warning tags', 'Only the senior engineer needs a padlock'], ans: 1, exp: 'A multi-lock hasp ensures power cannot be restored until every engineer removes their own personal padlock.' },
+        { cat: 'Safe Isolation & GS38', q: 'Why must you still test Neutral-to-Earth (N–E) during safe isolation?', opts: ['To check the earth rod depth', 'A broken or borrowed neutral could be at mains potential', 'Neutral always carries 230V', 'To discharge the proving unit'], ans: 1, exp: 'Never assume Neutral is dead — a broken or borrowed neutral on a loaded circuit can be live.' },
+
+        // --- Fundamentals & Maths (10) ---
+        { cat: 'Fundamentals & Maths', q: 'A 3 kW commercial water boiler runs on 230V single-phase. Approximately how much current does it draw?', opts: ['6.5 A', '10.0 A', '13.0 A', '16.0 A'], ans: 2, exp: 'Using I = P / V: 3000 W / 230 V = 13.04 A.' },
+        { cat: 'Fundamentals & Maths', q: 'A 2.3 kW kettle runs on 230V. What is its approximate operating resistance?', opts: ['10 Ω', '23 Ω', '46 Ω', '100 Ω'], ans: 1, exp: 'Using R = V² / P: 230² / 2300 = 52900 / 2300 = 23 Ω.' },
+        { cat: 'Fundamentals & Maths', q: 'A 1.5 kW element runs on 230V. What is its approximate current draw?', opts: ['3.2 A', '6.5 A', '10.0 A', '15.0 A'], ans: 1, exp: 'I = P / V = 1500 / 230 = 6.52 A.' },
+        { cat: 'Fundamentals & Maths', q: 'What is the nominal frequency of the UK mains AC supply?', opts: ['25 Hz', '50 Hz', '60 Hz', '100 Hz'], ans: 1, exp: 'UK mains supply alternates at 50 Hz (50 complete cycles per second).' },
+        { cat: 'Fundamentals & Maths', q: 'Three resistors of 10 Ω, 20 Ω, and 30 Ω are connected in SERIES. What is the total resistance?', opts: ['5.45 Ω', '20 Ω', '60 Ω', '6000 Ω'], ans: 2, exp: 'In series, resistances simply add: 10 + 20 + 30 = 60 Ω.' },
+        { cat: 'Fundamentals & Maths', q: 'Two identical 20 Ω heating elements are connected in PARALLEL. What is their combined resistance?', opts: ['5 Ω', '10 Ω', '20 Ω', '40 Ω'], ans: 1, exp: '1/R = 1/20 + 1/20 = 2/20, so R = 10 Ω. (Two identical resistors in parallel always halve.)' },
+        { cat: 'Fundamentals & Maths', q: 'A 6 Ω resistor and a 3 Ω resistor are wired in PARALLEL. What is the total resistance?', opts: ['2 Ω', '4.5 Ω', '9 Ω', '18 Ω'], ans: 0, exp: 'Product over sum: (6 × 3) / (6 + 3) = 18 / 9 = 2 Ω.' },
+        { cat: 'Fundamentals & Maths', q: 'Convert 30 mA (milliamps) into Amps (A).', opts: ['3.0 A', '0.3 A', '0.03 A', '0.003 A'], ans: 2, exp: 'Divide by 1,000: 30 / 1000 = 0.03 A.' },
+        { cat: 'Fundamentals & Maths', q: 'Convert 2.4 kW into Watts, and 1.5 MΩ into Ohms.', opts: ['240 W and 15,000 Ω', '2,400 W and 1,500,000 Ω', '24,000 W and 150,000 Ω', '2,400 W and 1,500 Ω'], ans: 1, exp: 'kilo (k) = ×1,000; Mega (M) = ×1,000,000.' },
+        { cat: 'Fundamentals & Maths', q: 'You measure 17.6 Ω across a disconnected 230V heating element. What is its approximate power rating?', opts: ['1.0 kW', '2.0 kW', '3.0 kW', '4.5 kW'], ans: 2, exp: 'P = V² / R = 230² / 17.6 = 52900 / 17.6 ≈ 3005 W (3.0 kW).' },
+
+        // --- Protection & Wiring (9) ---
+        { cat: 'Protection & Wiring', q: 'Which protective device is specifically designed to protect PEOPLE from electric shock?', opts: ['MCB', 'Cartridge fuse', 'RCD (30 mA)', 'Contactor'], ans: 2, exp: 'An RCD detects tiny earth-leakage imbalances (typically 30 mA) and disconnects rapidly to protect people.' },
+        { cat: 'Protection & Wiring', q: 'What does an RCBO combine into one unit?', opts: ['Fuse and isolator', 'MCB and RCD', 'RCD and contactor', 'MCB and surge protector'], ans: 1, exp: 'An RCBO combines overcurrent protection (MCB) with earth-leakage shock protection (RCD).' },
+        { cat: 'Protection & Wiring', q: 'In UK harmonised (2004+) three-phase wiring, what colour is L2?', opts: ['Yellow', 'Brown', 'Black', 'Grey'], ans: 2, exp: 'Harmonised 3-phase: L1 Brown, L2 Black, L3 Grey, Neutral Blue.' },
+        { cat: 'Protection & Wiring', q: 'In legacy pre-2004 UK three-phase wiring, what colour was L3?', opts: ['Grey', 'Blue', 'Black', 'Yellow'], ans: 1, exp: 'Pre-2004 3-phase: L1 Red, L2 Yellow, L3 Blue, Neutral Black.' },
+        { cat: 'Protection & Wiring', q: 'Which two wire colours swapped roles between pre-2004 and harmonised UK three-phase?', opts: ['Red and Brown', 'Yellow and Grey', 'Blue and Black', 'Brown and Grey'], ans: 2, exp: 'Black moved from Neutral to L2; Blue moved from L3 to Neutral.' },
+        { cat: 'Protection & Wiring', q: 'What symbol identifies a Class II (double-insulated) appliance?', opts: ['Triangle with bolt', 'Earth symbol', 'Square within a square', 'Circle with a cross'], ans: 2, exp: 'A square inside a square indicates Class II double insulation (no earth connection required).' },
+        { cat: 'Protection & Wiring', q: 'How does a Class I appliance rely on its Earth (CPC) wire for safety?', opts: ['It lowers the running voltage to 12V', 'It provides a low-impedance path so a fault trips the fuse/MCB quickly', 'It stops the appliance from heating up', 'It acts as a backup neutral'], ans: 1, exp: 'If a live conductor touches the metal casing, the earth path creates a high fault current that trips the protective device.' },
+        { cat: 'Protection & Wiring', q: 'In UK harmonised single-phase wiring, what colour is Neutral?', opts: ['Black', 'Brown', 'Blue', 'Grey'], ans: 2, exp: 'Harmonised 1-phase: Brown = Live, Blue = Neutral, Green/Yellow = Earth.' },
+        { cat: 'Protection & Wiring', q: 'What is the primary purpose of a standard fuse or MCB?', opts: ['Protect people from 30 mA shocks', 'Protect cables and equipment from overload and short circuits', 'Regulate mains voltage', 'Prevent moisture ingress'], ans: 1, exp: 'Fuses and MCBs protect the installation wiring and equipment from overcurrent.' },
+
+        // --- Legislation (9) ---
+        { cat: 'Legislation', q: 'What is the legal status of the Electricity at Work Regulations 1989 (EAWR)?', opts: ['Optional industry guidance', 'Statutory law (breach is a criminal offence)', 'Only applies to power stations', 'Only applies to domestic homes'], ans: 1, exp: 'EAWR 1989 is statutory UK law covering all workplaces.' },
+        { cat: 'Legislation', q: 'Which EAWR 1989 regulation sets out the legal basis for Safe Isolation and LOTO (precautions on equipment made dead)?', opts: ['Regulation 4', 'Regulation 12', 'Regulation 13', 'Regulation 16'], ans: 2, exp: 'Regulation 13 requires adequate precautions to prevent dead equipment from becoming electrically charged.' },
+        { cat: 'Legislation', q: 'Which EAWR 1989 regulation governs working on or near live conductors?', opts: ['Regulation 4', 'Regulation 13', 'Regulation 14', 'Regulation 15'], ans: 2, exp: 'Regulation 14 prohibits live working unless three strict conditions are all met.' },
+        { cat: 'Legislation', q: 'Which of the following is NOT one of the 3 conditions allowing live work under EAWR Reg 14?', opts: ['It is unreasonable for it to be dead', 'It is reasonable to work on/near it while live', 'The customer is in a rush during lunch service', 'Suitable precautions are taken to prevent injury'], ans: 2, exp: 'Commercial pressure or convenience never justifies live working under Regulation 14.' },
+        { cat: 'Legislation', q: 'Under EAWR Reg 14, how many of the three conditions must be met before working live?', opts: ['At least one', 'Any two', 'All three', 'None, if wearing rubber boots'], ans: 2, exp: 'ALL THREE conditions must be satisfied simultaneously.' },
+        { cat: 'Legislation', q: 'Which EAWR 1989 regulation requires persons to be competent (or adequately supervised) to prevent danger?', opts: ['Regulation 4', 'Regulation 12', 'Regulation 15', 'Regulation 16'], ans: 3, exp: 'Regulation 16 covers competence (technical knowledge/experience) or adequate supervision.' },
+        { cat: 'Legislation', q: 'What does EAWR 1989 Regulation 15 specifically require at electrical equipment being worked on?', opts: ['A fire extinguisher within 1 m', 'Adequate working space, access, and lighting', 'Two-pole testers only', 'A locked distribution board'], ans: 1, exp: 'Reg 15 covers working space, means of access, and lighting.' },
+        { cat: 'Legislation', q: 'Which EAWR 1989 regulation requires suitable means for cutting off the supply and for isolation?', opts: ['Regulation 4', 'Regulation 12', 'Regulation 14', 'Regulation 16'], ans: 1, exp: 'Regulation 12 mandates suitable means for cutting off supply and isolation.' },
+        { cat: 'Legislation', q: 'Which UK regulation specifically requires work equipment (including your test tools) to be safe, suitable, and maintained?', opts: ['RIDDOR 2013', 'COSHH 2002', 'PUWER 1998', 'DSEAR 2002'], ans: 2, exp: 'PUWER 1998 (Provision and Use of Work Equipment Regulations) covers suitability, safety, and maintenance of work equipment.' },
+
+        // --- Test Values & Meters (9) ---
+        { cat: 'Test Values & Meters', q: 'Why does a clamp meter read ~0 A if you clamp it around an entire 3-core mains flex?', opts: ['The battery is dead', 'Live and Neutral magnetic fields cancel out', 'The outer sheath blocks magnetism', 'Clamp meters only read DC'], ans: 1, exp: 'Always clamp around a single conductor; otherwise Live and Neutral currents cancel out.' },
+        { cat: 'Test Values & Meters', q: 'Before performing an Insulation Resistance (IR) test on a combi oven, you MUST:', opts: ['Leave the power on', 'Disconnect sensitive PCBs/electronics', 'Remove the earth wire', 'Set the meter to AC volts'], ans: 1, exp: 'IR testers inject high DC voltage (e.g. 500V DC) on a DEAD circuit, which can destroy connected PCBs.' },
+        { cat: 'Test Values & Meters', q: 'What state must a circuit be in before measuring resistance (Ω) with a multimeter?', opts: ['Live at 230V', 'Under load', 'Safely isolated (DEAD)', 'Switched on with lid open'], ans: 2, exp: 'Resistance and continuity measurements must ONLY be performed on a dead, isolated circuit.' },
+        { cat: 'Test Values & Meters', q: 'What is the typical pass limit for Earth Continuity on a Class I appliance?', opts: ['≤ 0.1 Ω + flex resistance', '≤ 1.0 MΩ', '≥ 2.0 MΩ', '≤ 10 Ω'], ans: 0, exp: 'Earth continuity must be ≤ 0.1 Ω plus the resistance of the supply flex.' },
+        { cat: 'Test Values & Meters', q: 'Why should you null (zero) your test leads before carrying out an Earth Continuity test?', opts: ['To charge the meter battery', 'To exclude test lead and fuse resistance from the reading', 'To switch the meter to AC mode', 'To test the RCD trip time'], ans: 1, exp: 'Nulling removes lead/fuse resistance so you only measure the appliance’s actual earth path.' },
+        { cat: 'Test Values & Meters', q: 'What is the standard Insulation Resistance (IR) test voltage for a 230V/400V circuit?', opts: ['50V AC', '250V AC', '500V DC', '1000V AC'], ans: 2, exp: '500V DC is standard for 230/400V circuits (250V DC is used for SELV or sensitive circuits).' },
+        { cat: 'Test Values & Meters', q: 'What is the minimum acceptable Insulation Resistance for a Class I appliance / BS 7671 circuit?', opts: ['0.1 Ω', '0.1 MΩ', '1.0 MΩ', '100 MΩ'], ans: 2, exp: 'The minimum pass value is ≥ 1.0 MΩ for Class I / BS 7671 circuits.' },
+        { cat: 'Test Values & Meters', q: 'What is the minimum acceptable Insulation Resistance for a Class II (double-insulated) appliance?', opts: ['0.5 MΩ', '1.0 MΩ', '2.0 MΩ', '10.0 MΩ'], ans: 2, exp: 'Class II appliances require ≥ 2.0 MΩ minimum insulation resistance.' },
+        { cat: 'Test Values & Meters', q: 'A brand-new mineral-insulated heating element reads 0.2 MΩ to Earth right out of damp storage. Why?', opts: ['It is open circuit', 'The magnesium oxide insulation has absorbed moisture', 'The meter is set to Amps', 'It is rated for 400V'], ans: 1, exp: 'Mineral insulation (MgO) is hygroscopic and absorbs moisture from damp air, lowering IR.' },
+
+        // --- Ratings & Hazards (9) ---
+        { cat: 'Ratings & Hazards', q: 'Which overvoltage CAT rating applies to fixed commercial catering equipment and distribution boards?', opts: ['CAT I', 'CAT II', 'CAT III', 'CAT 0'], ans: 2, exp: 'CAT III covers fixed wiring, distribution boards, and permanently connected commercial kit.' },
+        { cat: 'Ratings & Hazards', q: 'Which CAT rating covers the origin of the electrical installation (utility meter / main intake)?', opts: ['CAT I', 'CAT II', 'CAT III', 'CAT IV'], ans: 3, exp: 'CAT IV is the highest-energy category at the origin of the supply.' },
+        { cat: 'Ratings & Hazards', q: 'Which CAT rating covers standard single-phase plug-in appliances like a toaster?', opts: ['CAT I', 'CAT II', 'CAT III', 'CAT IV'], ans: 1, exp: 'CAT II covers plug-in loads connected to socket outlets.' },
+        { cat: 'Ratings & Hazards', q: 'In an IP rating (e.g. IP65), what does the FIRST digit indicate?', opts: ['Protection against liquids', 'Protection against solid objects/dust', 'Voltage rating', 'Heat resistance'], ans: 1, exp: 'First digit (0–6) = solids/dust; second digit (0–9K) = liquids/water.' },
+        { cat: 'Ratings & Hazards', q: 'What does an IP65 rating mean for a kitchen junction box?', opts: ['Finger-proof only', 'Splash-proof only', 'Dust-tight and protected against low-pressure water jets', 'Submersible underwater'], ans: 2, exp: '6 = dust-tight; 5 = protected against low-pressure water jets from any direction.' },
+        { cat: 'Ratings & Hazards', q: 'What does IP2X protection ensure?', opts: ['Dust-tight enclosure', 'Finger-proof (blocks solids > 12.5 mm)', 'Waterproof against hose-down', 'Explosion-proof'], ans: 1, exp: 'IP2X prevents a standard test finger (>12.5 mm) from touching live parts.' },
+        { cat: 'Ratings & Hazards', q: 'At roughly what 50 Hz AC current does the human "let-go" threshold occur (muscles lock on)?', opts: ['0.1 mA', '1 mA', '10–15 mA', '500 mA'], ans: 2, exp: '1 mA is perception; ~10–15 mA is the let-go threshold where muscles contract involuntarily.' },
+        { cat: 'Ratings & Hazards', q: 'At what 50 Hz AC current range does ventricular fibrillation (potentially fatal) typically begin?', opts: ['1–2 mA', '5–10 mA', '50–100+ mA', '10 A'], ans: 2, exp: '50–100+ mA of 50 Hz AC across the chest can trigger ventricular fibrillation.' },
+        { cat: 'Ratings & Hazards', q: 'Why are wet hands so much more dangerous when working near electricity?', opts: ['Water increases the mains voltage', 'Water reduces skin resistance, increasing current flow', 'Water turns AC into DC', 'Water disables MCBs'], ans: 1, exp: 'By Ohm’s Law (I = V/R), lower skin resistance allows a much larger, deadlier current to flow.' },
+
+        // --- 3-Phase & Star/Delta (9) ---
+        { cat: '3-Phase & Star/Delta', q: 'What is the nominal voltage between L1 and L2 on a UK three-phase supply?', opts: ['110V', '230V', '400V', '460V'], ans: 2, exp: 'UK three-phase is 400V line-to-line and 230V line-to-neutral.' },
+        { cat: '3-Phase & Star/Delta', q: 'What is the nominal voltage between L1 and Neutral on a UK three-phase supply?', opts: ['110V', '230V', '400V', '690V'], ans: 1, exp: 'Any single phase to Neutral (or Earth) is 230V.' },
+        { cat: '3-Phase & Star/Delta', q: 'In a STAR (Wye) connection, how does Line Voltage (V_L) relate to Phase Voltage (V_P)?', opts: ['V_L = V_P', 'V_L = √3 × V_P', 'V_L = 2 × V_P', 'V_L = V_P / √3'], ans: 1, exp: 'In Star: V_L = √3 × V_P (400V ≈ 1.732 × 230V), and I_L = I_P.' },
+        { cat: '3-Phase & Star/Delta', q: 'In a DELTA connection, how does Line Voltage (V_L) relate to Phase Voltage (V_P)?', opts: ['V_L = V_P', 'V_L = √3 × V_P', 'V_L = V_P / 2', 'V_L = 0V'], ans: 0, exp: 'In Delta: V_L = V_P (400V), and I_L = √3 × I_P.' },
+        { cat: '3-Phase & Star/Delta', q: 'In a DELTA connection, how does Line Current (I_L) relate to Phase Current (I_P)?', opts: ['I_L = I_P', 'I_L = √3 × I_P', 'I_L = I_P / 3', 'I_L = 0 A'], ans: 1, exp: 'In Delta, line current is √3 (≈1.732) times the phase current.' },
+        { cat: '3-Phase & Star/Delta', q: 'What is the approximate numerical value of √3 used in 3-phase calculations?', opts: ['1.414', '1.732', '2.000', '3.142'], ans: 1, exp: '√3 ≈ 1.732 (230V × 1.732 ≈ 398.4V ≈ 400V).' },
+        { cat: '3-Phase & Star/Delta', q: 'A 3-phase Star fryer draws exactly 10 A on L1, 10 A on L2, and 10 A on L3. What is the Neutral current?', opts: ['0 A', '10 A', '17.3 A', '30 A'], ans: 0, exp: 'On a perfectly balanced 3-phase Star load, the three phase currents cancel out to 0 A in the neutral.' },
+        { cat: '3-Phase & Star/Delta', q: 'What happens if the Neutral wire goes open on an UNBALANCED 3-phase Star load?', opts: ['Nothing changes', 'Neutral current drops to 0 A safely', 'Phase voltages can shift dangerously high/low', 'The supply converts to DC'], ans: 2, exp: 'A lost neutral on an unbalanced Star load causes the star point to float, risking overvoltage damage.' },
+        { cat: '3-Phase & Star/Delta', q: 'Which 3-phase configuration does NOT require a Neutral conductor?', opts: ['Star (4-wire)', 'Delta (3-wire)', 'Single-phase', 'Split-phase'], ans: 1, exp: 'Delta connects windings directly phase-to-phase and has no central neutral point.' },
+
+        // --- Catering & Fault-Finding (10) ---
+        { cat: 'Catering & Fault-Finding', q: 'A heating element measures "OL" (infinite Ω) across its terminals (dead). What fault is this?', opts: ['Short circuit', 'Open circuit', 'Earth fault', 'Normal healthy reading'], ans: 1, exp: 'OL / infinite resistance means the internal element wire is broken — an open circuit.' },
+        { cat: 'Catering & Fault-Finding', q: 'Why are safety hi-limit thermostats wired in SERIES with the heating circuit?', opts: ['To double the voltage', 'So opening cuts power to the element', 'To share the current equally', 'To allow automatic resetting'], ans: 1, exp: 'In a series circuit, opening a single switch breaks the entire path and stops heating.' },
+        { cat: 'Catering & Fault-Finding', q: 'What is the main purpose of a contactor in a commercial fryer?', opts: ['To measure oil temperature', 'To let a small control circuit switch a heavy load', 'To convert AC to DC', 'To detect earth leakage'], ans: 1, exp: 'A contactor’s coil draws tiny current to pull in heavy-duty contacts for the elements.' },
+        { cat: 'Catering & Fault-Finding', q: 'On a standard contactor, which terminals connect to the electromagnet coil?', opts: ['L1 / L2 / L3', '13 / 14', 'A1 / A2', '21 / 22'], ans: 2, exp: 'A1 and A2 are always the contactor coil terminals.' },
+        { cat: 'Catering & Fault-Finding', q: 'On a standard contactor, what do auxiliary terminals 13/14 and 21/22 represent?', opts: ['13/14 = NC, 21/22 = NO', '13/14 = NO, 21/22 = NC', 'Both are main power contacts', 'Both are earth terminals'], ans: 1, exp: 'Terminals ending in 3/4 (13/14) are Normally Open (NO); ending in 1/2 (21/22) are Normally Closed (NC).' },
+        { cat: 'Catering & Fault-Finding', q: 'How does a simmerstat (energy regulator) control a hotplate’s temperature?', opts: ['By reducing mains voltage with a transformer', 'By pulsing full mains power on and off', 'By changing frequency from 50 Hz to 25 Hz', 'By inserting a water resistor'], ans: 1, exp: 'A simmerstat uses a small heater and bimetallic strip to pulse full power on/off.' },
+        { cat: 'Catering & Fault-Finding', q: 'What is the SAFE way to discharge a motor start/run capacitor after isolating power?', opts: ['Short the terminals with a screwdriver', 'Touch both terminals with your fingers', 'Connect a suitable insulated bleed resistor across the terminals', 'Spray it with contact cleaner'], ans: 2, exp: 'Use a bleed resistor (e.g. 1–10 kΩ, 2–5 W) to safely drain the charge without arcing or damaging the capacitor.' },
+        { cat: 'Catering & Fault-Finding', q: 'What unit do you select on a multimeter to test a disconnected motor capacitor’s value?', opts: ['Ohms (Ω)', 'Hertz (Hz)', 'Microfarads (µF)', 'Watts (W)'], ans: 2, exp: 'Capacitance is measured in Farads — motor capacitors are rated in microfarads (µF).' },
+        { cat: 'Catering & Fault-Finding', q: 'A moisture-damaged heating element trips the kitchen RCD immediately. What fault is most likely?', opts: ['Open circuit', 'Earth fault (leakage to casing)', 'High resistance neutral', 'Blown PCB fuse'], ans: 1, exp: 'Moisture lets current leak from the element wire to the earthed metal sheath, tripping the RCD.' },
+        { cat: 'Catering & Fault-Finding', q: 'Testing a disconnected microswitch (unpressed): COM–NC reads OL and COM–NO reads OL. What does this indicate?', opts: ['Healthy switch', 'Faulty / open-circuit switch', 'Shorted coil', 'Normal for a 24V switch'], ans: 1, exp: 'At rest, a healthy SPDT microswitch must show continuity (~0 Ω) between COM and NC.' },
+      ];
+
+      /* =====================================================================
+       * 5. STATE & LOCALSTORAGE (Backward-compatible merge)
+       * ===================================================================== */
+      const STORAGE_KEY = 'cceecc_prep_v1';
+
+      const CAT_MIGRATION = {
+        'Fundamentals': 'Fundamentals & Maths',
+        'Protection': 'Protection & Wiring',
+        'Isolation & GS38': 'Safe Isolation',
+        'Meters': 'Test Values & Meters',
+        'Circuits & Faults': '3-Phase & Circuits'
+      };
+
+      function getDefaultExamDate() {
+        const d = new Date();
+        d.setDate(d.getDate() + 20);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+      }
+
+      function createDefaultState() {
+        return {
+          examDate: getDefaultExamDate(),
+          checkedDays: [],
+          cards: {},
+          quizBestPct: null,
+          quizBest: null,
+          quizAttempts: 0,
+          isoCompleted: 0,
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return createDefaultState();
+          const parsed = JSON.parse(raw);
+          const merged = { ...createDefaultState(), ...parsed };
+          if (!Array.isArray(merged.checkedDays)) merged.checkedDays = [];
+          if (!merged.cards || typeof merged.cards !== 'object') merged.cards = {};
+          if (merged.quizBestPct === null && typeof merged.quizBest === 'number') {
+            merged.quizBestPct = merged.quizBest * 10;
+          }
+          return merged;
+        } catch {
+          return createDefaultState();
+        }
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch { /* ignore quota errors */ }
+        updateHeader();
+      }
+
+      let state = loadState();
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function shuffle(arr) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      /* =====================================================================
+       * 6. HEADER & NAVIGATION
+       * ===================================================================== */
+      const examDateInput = document.getElementById('exam-date-input');
+      const countdownBadge = document.getElementById('countdown-badge');
+      const overallText = document.getElementById('overall-progress-text');
+      const overallBar = document.getElementById('overall-progress-bar');
+
+      function getMasteredCount() {
+        return FLASHCARDS.filter(c => (state.cards[c.id]?.level || 0) >= 2).length;
+      }
+
+      function updateHeader() {
+        examDateInput.value = state.examDate || getDefaultExamDate();
+
+        const now = new Date();
+        const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const parts = (state.examDate || getDefaultExamDate()).split('-').map(Number);
+        const target = new Date(parts[0], parts[1] - 1, parts[2]);
+        const diffDays = Math.round((target - today) / (1000 * 60 * 60 * 24));
+
+        countdownBadge.className = 'badge ';
+        if (diffDays > 3) {
+          countdownBadge.textContent = `${diffDays} days left`;
+          countdownBadge.classList.add('badge-amber');
+        } else if (diffDays > 0) {
+          countdownBadge.textContent = `${diffDays} day${diffDays === 1 ? '' : 's'} left`;
+          countdownBadge.classList.add('badge-rose');
+        } else if (diffDays === 0) {
+          countdownBadge.textContent = 'Exam day!';
+          countdownBadge.classList.add('badge-emerald');
+        } else {
+          countdownBadge.textContent = 'Completed';
+          countdownBadge.classList.add('badge-slate');
+        }
+
+        const daysDone = state.checkedDays.length;
+        const cardsDone = getMasteredCount();
+        const total = 20 + FLASHCARDS.length;
+        const pct = Math.round(((daysDone + cardsDone) / total) * 100);
+        overallText.textContent = `${pct}% (${daysDone}/20d · ${cardsDone}/${FLASHCARDS.length}c)`;
+        overallBar.style.width = `${pct}%`;
+      }
+
+      examDateInput.addEventListener('change', (e) => {
+        if (e.target.value) {
+          state.examDate = e.target.value;
+          saveState();
+        }
+      });
+
+      const navBtns = document.querySelectorAll('.nav-btn');
+      const tabPanels = document.querySelectorAll('.tab-panel');
+
+      function switchTab(tabName) {
+        tabPanels.forEach(p => p.classList.toggle('hidden', p.id !== `tab-${tabName}`));
+        navBtns.forEach(btn => btn.classList.toggle('active', btn.dataset.tab === tabName));
+        window.scrollTo({ top: 0, behavior: 'instant' });
+      }
+      navBtns.forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+
+      /* =====================================================================
+       * 7. TAB 1: 20-DAY PLAN
+       * ===================================================================== */
+      const planContainer = document.getElementById('plan-container');
+      const openPhases = new Set();
+      const firstIncomplete = PLAN_PHASES.find(p => p.days.some(d => !state.checkedDays.includes(d.day)));
+      openPhases.add(firstIncomplete ? firstIncomplete.id : 'p1');
+
+      function renderPlan() {
+        planContainer.innerHTML = PLAN_PHASES.map(phase => {
+          const total = phase.days.length;
+          const done = phase.days.filter(d => state.checkedDays.includes(d.day)).length;
+          const isComplete = done === total;
+          const isOpen = openPhases.has(phase.id);
+          const pct = Math.round((done / total) * 100);
+
+          const daysHtml = phase.days.map(d => {
+            const checked = state.checkedDays.includes(d.day);
+            return `
+              <label class="day-item ${checked ? 'checked' : ''}">
+                <input type="checkbox" class="day-checkbox" data-day="${d.day}" ${checked ? 'checked' : ''} />
+                <div style="flex:1;min-width:0;">
+                  <div class="row" style="gap:8px;flex-wrap:wrap;">
+                    <span class="mono" style="font-size:0.7rem;font-weight:800;color:${checked ? 'var(--emerald-light)' : 'var(--amber-light)'};">DAY ${d.day}</span>
+                    <span class="day-title">${escapeHtml(d.title)}</span>
+                  </div>
+                  <p class="day-desc">${escapeHtml(d.desc)}</p>
+                  <p class="day-goal"><strong>Goal:</strong> ${escapeHtml(d.goal)}</p>
+                </div>
+              </label>
+            `;
+          }).join('');
+
+          return `
+            <div class="phase-card ${isComplete ? 'complete' : ''}">
+              <button type="button" class="phase-toggle" data-phase="${phase.id}">
+                <div style="flex:1;min-width:0;">
+                  <div class="row" style="gap:8px;margin-bottom:4px;">
+                    <span class="badge ${isComplete ? 'badge-emerald' : 'badge-amber'}" style="font-size:0.65rem;padding:2px 8px;">${phase.range}</span>
+                    <span class="mono" style="font-size:0.75rem;font-weight:700;color:${isComplete ? 'var(--emerald-light)' : 'var(--text-muted)'};">${done}/${total}</span>
+                  </div>
+                  <h3 style="font-size:0.9rem;font-weight:800;color:var(--text-white);">${escapeHtml(phase.title)}</h3>
+                  <div class="progress-track thin" style="margin-top:8px;">
+                    <div class="progress-fill ${isComplete ? 'emerald' : 'amber'}" style="width:${pct}%"></div>
+                  </div>
+                </div>
+                <svg class="phase-chevron ${isOpen ? 'open' : ''}" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+              <div class="phase-body ${isOpen ? '' : 'hidden'}">${daysHtml}</div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      planContainer.addEventListener('click', (e) => {
+        const toggle = e.target.closest('.phase-toggle');
+        if (toggle) {
+          const id = toggle.dataset.phase;
+          openPhases.has(id) ? openPhases.delete(id) : openPhases.add(id);
+          renderPlan();
+        }
+      });
+
+      planContainer.addEventListener('change', (e) => {
+        if (e.target.matches('input[data-day]')) {
+          const day = Number(e.target.dataset.day);
+          if (e.target.checked) {
+            if (!state.checkedDays.includes(day)) state.checkedDays.push(day);
+          } else {
+            state.checkedDays = state.checkedDays.filter(d => d !== day);
+          }
+          saveState();
+          renderPlan();
+        }
+      });
+
+      /* =====================================================================
+       * 8. TAB 2: SAFE ISOLATION SIMULATOR
+       * ===================================================================== */
+      let isoPhase = 1;
+      let isoMode = 'practice';
+      let isoStep = 1;
+      let isoCheckedPairs = new Set();
+      let isoShuffled = [];
+      let isoInMatrix = false;
+      let isoLastPair = null;
+
+      const isoBody = document.getElementById('iso-body');
+      const isoStatusLabel = document.getElementById('iso-status-label');
+      const isoCompletedCount = document.getElementById('iso-completed-count');
+      const isoErrorBanner = document.getElementById('iso-error-banner');
+      const isoErrorText = document.getElementById('iso-error-text');
+
+      function showIsoError(expected, picked) {
+        let msg = `You picked "${ISO_STEPS[picked - 1].short}", but the required next step is Step ${expected}. `;
+        if (picked === 5 && expected <= 4) msg += 'NEVER test a circuit dead before identifying, switching off, locking off, and proving your voltage indicator works!';
+        else if (picked === 6 && expected < 6) msg += 'Re-proving comes LAST — only after you have completed all dead tests on the isolated appliance.';
+        else if (picked === 3 && expected < 3) msg += 'You must identify the circuit and switch it off before applying your padlock.';
+        else if (picked === 2 && expected === 1) msg += 'Always identify the exact circuit and get permission before switching off!';
+        else if (picked === 4 && expected === 3) msg += 'Lock off with your padlock, pocket the key, and attach a warning tag before proving your tester.';
+        else msg += 'Follow the exact 6-step Prove–Test–Prove sequence to stay safe.';
+        isoErrorText.textContent = msg;
+        isoErrorBanner.classList.remove('hidden');
+      }
+
+      function resetIsolation() {
+        isoStep = 1;
+        isoCheckedPairs = new Set();
+        isoInMatrix = false;
+        isoLastPair = null;
+        isoShuffled = shuffle(ISO_STEPS);
+        isoErrorBanner.classList.add('hidden');
+        renderIsolation();
+      }
+
+      function renderMatrixHtml() {
+        const pairs = ISO_PAIRS[isoPhase];
+        const done = isoCheckedPairs.size;
+        const total = pairs.length;
+        const allDone = done === total;
+        const gridCls = isoPhase === 1 ? 'grid-3' : 'grid-matrix-3';
+
+        const btns = pairs.map(pair => {
+          const checked = isoCheckedPairs.has(pair);
+          return `<button type="button" data-pair="${pair}" class="pair-btn ${checked ? 'checked' : ''}">${checked ? '✓ ' : ''}${pair}</button>`;
+        }).join('');
+
+        return `
+          <div class="matrix-box">
+            <div class="row-between">
+              <span style="font-size:0.72rem;font-weight:800;text-transform:uppercase;color:#fcd34d;letter-spacing:0.04em;">Terminal Test Matrix</span>
+              <span class="mono" style="font-size:0.74rem;font-weight:800;color:${allDone ? 'var(--emerald-light)' : 'var(--amber-light)'};">${done}/${total} checked</span>
+            </div>
+            <div class="meter-readout">
+              <span style="font-size:0.72rem;color:var(--text-muted);">${isoLastPair ? `Probing ${isoLastPair}` : 'Tap each pair to test'}</span>
+              <span style="font-size:0.86rem;font-weight:800;color:${isoLastPair ? 'var(--emerald-light)' : '#64748b'};">${isoLastPair ? '0.0 V AC — DEAD' : '--- V AC'}</span>
+            </div>
+            <div class="${gridCls}">${btns}</div>
+            <button type="button" id="iso-matrix-next" ${allDone ? '' : 'disabled'} class="btn btn-full ${allDone ? 'btn-emerald' : 'btn-secondary'}">
+              ${allDone ? 'All Pairs Verified Dead → Step 6' : `Check all ${total} pairs to continue`}
+            </button>
+          </div>
+        `;
+      }
+
+      function renderIsolation() {
+        document.getElementById('iso-phase-1').classList.toggle('active', isoPhase === 1);
+        document.getElementById('iso-phase-3').classList.toggle('active', isoPhase === 3);
+        document.getElementById('iso-mode-practice').classList.toggle('active', isoMode === 'practice');
+        document.getElementById('iso-mode-exam').classList.toggle('active', isoMode === 'exam');
+        isoCompletedCount.textContent = state.isoCompleted;
+
+        if (isoStep > 6) {
+          isoStatusLabel.textContent = 'VERIFIED SAFE';
+          isoStatusLabel.style.color = 'var(--emerald-light)';
+          isoBody.innerHTML = `
+            <div class="card" style="background:rgba(6,78,59,0.35);border:2px solid var(--emerald);text-align:center;padding:24px;">
+              <div style="width:48px;height:48px;border-radius:50%;background:var(--emerald-bg);color:var(--emerald-light);display:flex;align-items:center;justify-content:center;margin:0 auto 12px;">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+              </div>
+              <h3 style="font-size:1.1rem;font-weight:800;color:var(--text-white);margin-bottom:6px;">Safe Isolation Complete</h3>
+              <p style="font-size:0.8rem;color:#d1fae5;margin-bottom:16px;">All 6 steps of Prove–Test–Prove and all ${ISO_PAIRS[isoPhase].length} ${isoPhase === 1 ? 'single-phase' : 'three-phase'} dead checks passed.</p>
+              <button type="button" id="iso-again-btn" class="btn btn-emerald">Run Drill Again</button>
+            </div>
+          `;
+          return;
+        }
+
+        isoStatusLabel.textContent = `Step ${isoStep} of 6`;
+        isoStatusLabel.style.color = 'var(--amber-light)';
+
+        if (isoMode === 'practice') {
+          isoBody.innerHTML = ISO_STEPS.map(s => {
+            const done = s.num < isoStep;
+            const active = s.num === isoStep;
+            return `
+              <div class="iso-step ${done ? 'done' : active ? 'active' : ''}">
+                <div class="row" style="align-items:flex-start;gap:12px;">
+                  <div class="step-num">${done ? '✓' : s.num}</div>
+                  <div style="flex:1;min-width:0;">
+                    <h3 style="font-size:0.84rem;font-weight:700;color:${done ? 'var(--emerald-light)' : 'var(--text-white)'};">${s.short}</h3>
+                    <p style="font-size:0.78rem;color:var(--text-soft);margin-top:3px;">${s.text}</p>
+                    ${active && s.num !== 5 ? `<button type="button" data-complete-step="${s.num}" class="btn btn-primary btn-sm" style="margin-top:10px;">Confirm Step ${s.num}</button>` : ''}
+                    ${active && s.num === 5 ? renderMatrixHtml() : ''}
+                  </div>
+                </div>
+              </div>
+            `;
+          }).join('');
+        } else {
+          const completedHtml = ISO_STEPS.filter(s => s.num < isoStep).map(s => `
+            <div style="display:flex;align-items:center;gap:8px;font-size:0.78rem;color:var(--emerald-light);background:rgba(6,78,59,0.25);border:1px solid var(--emerald-border);border-radius:8px;padding:8px 12px;">
+              <span class="mono" style="font-weight:800;">✓ ${s.num}.</span>
+              <span style="font-weight:600;">${s.short}</span>
+            </div>
+          `).join('');
+
+          const remaining = isoShuffled.filter(s => s.num >= isoStep);
+          const buttonsHtml = remaining.map(s => `
+            <button type="button" data-pick-step="${s.num}" class="pick-btn">
+              <span style="display:block;font-size:0.84rem;font-weight:700;color:var(--text-white);">${s.short}</span>
+              <span style="display:block;font-size:0.74rem;color:var(--text-muted);margin-top:3px;">${s.text}</span>
+            </button>
+          `).join('');
+
+          isoBody.innerHTML = `
+            ${completedHtml ? `<div class="stack-xs">${completedHtml}</div>` : ''}
+            ${isoInMatrix ? `
+              <div class="card" style="border-color:var(--amber);">
+                <p style="font-size:0.82rem;font-weight:700;color:var(--text-white);">Step 5: Test All Conductor Combinations Dead</p>
+                ${renderMatrixHtml()}
+              </div>
+            ` : `
+              <p style="font-size:0.76rem;font-weight:700;color:var(--amber-light);padding:2px;">Select the correct next step (Step ${isoStep} of 6):</p>
+              <div class="stack-xs">${buttonsHtml}</div>
+            `}
+          `;
+        }
+      }
+
+      document.getElementById('iso-phase-1').addEventListener('click', () => { isoPhase = 1; resetIsolation(); });
+      document.getElementById('iso-phase-3').addEventListener('click', () => { isoPhase = 3; resetIsolation(); });
+      document.getElementById('iso-mode-practice').addEventListener('click', () => { isoMode = 'practice'; resetIsolation(); });
+      document.getElementById('iso-mode-exam').addEventListener('click', () => { isoMode = 'exam'; resetIsolation(); });
+      document.getElementById('iso-reset-btn').addEventListener('click', resetIsolation);
+
+      isoBody.addEventListener('click', (e) => {
+        const completeBtn = e.target.closest('[data-complete-step]');
+        if (completeBtn) {
+          isoErrorBanner.classList.add('hidden');
+          isoStep++;
+          if (isoStep > 6) { state.isoCompleted++; saveState(); }
+          renderIsolation();
+          return;
+        }
+        const pickBtn = e.target.closest('[data-pick-step]');
+        if (pickBtn) {
+          const picked = Number(pickBtn.dataset.pickStep);
+          if (picked === isoStep) {
+            isoErrorBanner.classList.add('hidden');
+            if (picked === 5) isoInMatrix = true;
+            else {
+              isoStep++;
+              if (isoStep > 6) { state.isoCompleted++; saveState(); }
+            }
+            renderIsolation();
+          } else {
+            showIsoError(isoStep, picked);
+          }
+          return;
+        }
+        const pairBtn = e.target.closest('[data-pair]');
+        if (pairBtn) {
+          isoCheckedPairs.add(pairBtn.dataset.pair);
+          isoLastPair = pairBtn.dataset.pair;
+          renderIsolation();
+          return;
+        }
+        if (e.target.closest('#iso-matrix-next')) {
+          if (isoCheckedPairs.size === ISO_PAIRS[isoPhase].length) {
+            isoInMatrix = false;
+            isoStep = 6;
+            renderIsolation();
+          }
+          return;
+        }
+        if (e.target.closest('#iso-again-btn')) resetIsolation();
+      });
+
+      /* =====================================================================
+       * 9. TAB 3: FLASHCARDS (64 Cards, Spaced Repetition)
+       * ===================================================================== */
+      const CARD_CATS = ['All', 'Safe Isolation', 'Fundamentals & Maths', 'Protection & Wiring', 'Legislation', 'Test Values & Meters', 'Ratings & Hazards', '3-Phase & Circuits', 'Catering Components'];
+      let activeCat = 'All';
+      let dueOnly = false;
+      let cardIndex = 0;
+      let isFlipped = false;
+
+      const cardFiltersEl = document.getElementById('card-filters');
+      const cardStageEl = document.getElementById('card-stage');
+      const cardControlsEl = document.getElementById('card-controls');
+      const cardDueCountEl = document.getElementById('card-due-count');
+      const cardMasteredCountEl = document.getElementById('card-mastered-count');
+      const cardToggleModeBtn = document.getElementById('card-toggle-mode');
+
+      function isCardDue(card) {
+        const rec = state.cards[card.id];
+        return !rec || Date.now() >= rec.due;
+      }
+
+      function getFilteredDeck() {
+        let list = activeCat === 'All' ? FLASHCARDS : FLASHCARDS.filter(c => c.cat === activeCat);
+        if (dueOnly) list = list.filter(isCardDue);
+        return list;
+      }
+
+      function renderFlashcards() {
+        cardFiltersEl.innerHTML = CARD_CATS.map(cat => `
+          <button type="button" data-cat="${escapeHtml(cat)}" class="pill ${cat === activeCat ? 'active' : ''}">${escapeHtml(cat)}</button>
+        `).join('');
+
+        const allInCat = activeCat === 'All' ? FLASHCARDS : FLASHCARDS.filter(c => c.cat === activeCat);
+        cardDueCountEl.textContent = `${allInCat.filter(isCardDue).length} due`;
+        cardMasteredCountEl.textContent = `${getMasteredCount()}/${FLASHCARDS.length} mastered`;
+        cardToggleModeBtn.textContent = dueOnly ? 'Show All Cards' : 'Show Due Only';
+
+        const deck = getFilteredDeck();
+        if (deck.length === 0) {
+          cardControlsEl.classList.add('hidden');
+          cardStageEl.innerHTML = `
+            <div class="card" style="text-align:center;padding:32px;border-color:var(--emerald-border);">
+              <h3 style="font-size:1rem;font-weight:800;color:var(--text-white);margin-bottom:6px;">All caught up!</h3>
+              <p style="font-size:0.78rem;color:var(--text-muted);margin-bottom:14px;">No cards are currently due in <strong>${escapeHtml(activeCat)}</strong>.</p>
+              <button type="button" id="card-show-all-btn" class="btn btn-secondary btn-sm">Browse All Cards</button>
+            </div>
+          `;
+          return;
+        }
+
+        if (cardIndex >= deck.length) cardIndex = 0;
+        const card = deck[cardIndex];
+        const level = state.cards[card.id]?.level || 0;
+        const statusLabel = level >= 2 ? 'Mastered' : level === 1 ? 'Learning' : 'New';
+        const statusCls = level >= 2 ? 'badge-emerald' : level === 1 ? 'badge-amber' : 'badge-slate';
+
+        isFlipped = false;
+        cardControlsEl.classList.add('hidden');
+
+        cardStageEl.innerHTML = `
+          <div class="perspective">
+            <div id="flip-card" class="flip-inner">
+              <div class="flip-face">
+                <div class="row-between">
+                  <span style="font-size:0.68rem;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:var(--amber-light);">${escapeHtml(card.cat)}</span>
+                  <div class="row" style="gap:6px;">
+                    <span class="badge ${statusCls}" style="font-size:0.62rem;padding:2px 7px;">${statusLabel}</span>
+                    <span class="mono" style="font-size:0.7rem;color:var(--text-muted);">${cardIndex + 1}/${deck.length}</span>
+                  </div>
+                </div>
+                <div style="margin:auto 0;padding:18px 0;text-align:center;">
+                  <p style="font-size:1.05rem;font-weight:700;color:var(--text-white);line-height:1.4;">${escapeHtml(card.q)}</p>
+                </div>
+                <p style="text-align:center;font-size:0.72rem;color:var(--text-muted);font-weight:600;">Tap card to reveal answer</p>
+              </div>
+              <div class="flip-face flip-back">
+                <div class="row-between">
+                  <span style="font-size:0.68rem;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:var(--emerald-light);">Answer</span>
+                  <span class="mono" style="font-size:0.7rem;color:var(--text-muted);">${cardIndex + 1}/${deck.length}</span>
+                </div>
+                <div style="margin:auto 0;padding:12px 0;">
+                  <p style="font-size:0.94rem;font-weight:600;color:var(--text-white);line-height:1.5;">${escapeHtml(card.a)}</p>
+                  <div class="card-note"><strong>Practical note:</strong> ${escapeHtml(card.note)}</div>
+                </div>
+                <p style="text-align:center;font-size:0.7rem;color:var(--text-muted);">Rate how well you knew this below</p>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      cardFiltersEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-cat]');
+        if (btn) { activeCat = btn.dataset.cat; cardIndex = 0; renderFlashcards(); }
+      });
+
+      cardToggleModeBtn.addEventListener('click', () => {
+        dueOnly = !dueOnly;
+        cardIndex = 0;
+        renderFlashcards();
+      });
+
+      cardStageEl.addEventListener('click', (e) => {
+        if (e.target.closest('#card-show-all-btn')) { dueOnly = false; cardIndex = 0; renderFlashcards(); return; }
+        const flipEl = e.target.closest('#flip-card');
+        if (flipEl) {
+          isFlipped = !isFlipped;
+          flipEl.classList.toggle('is-flipped', isFlipped);
+          cardControlsEl.classList.toggle('hidden', !isFlipped);
+        }
+      });
+
+      cardControlsEl.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-rate]');
+        if (!btn) return;
+        const deck = getFilteredDeck();
+        const card = deck[cardIndex];
+        if (!card) return;
+
+        const rate = btn.dataset.rate;
+        const now = Date.now();
+        const dayMs = 86400000;
+        const prevLevel = state.cards[card.id]?.level || 0;
+
+        if (rate === 'again') state.cards[card.id] = { level: 0, due: now };
+        else if (rate === 'hard') state.cards[card.id] = { level: 1, due: now + dayMs };
+        else {
+          const nextLevel = Math.min(3, prevLevel + 1 >= 2 ? prevLevel + 1 : 2);
+          state.cards[card.id] = { level: nextLevel, due: now + (nextLevel >= 3 ? 7 : 3) * dayMs };
+        }
+
+        saveState();
+        if (!(dueOnly && rate !== 'again')) {
+          cardIndex = (cardIndex + 1) % Math.max(1, getFilteredDeck().length);
+        }
+        renderFlashcards();
+      });
+
+      /* =====================================================================
+       * 10. TAB 4: QUIZ RUNNER (75 Questions, Filterable + Review Missed)
+       * ===================================================================== */
+      const QUIZ_CATS = ['All', 'Safe Isolation & GS38', 'Fundamentals & Maths', 'Protection & Wiring', 'Legislation', 'Test Values & Meters', 'Ratings & Hazards', '3-Phase & Star/Delta', 'Catering & Fault-Finding'];
+      const quizContainer = document.getElementById('quiz-container');
+      let quizCat = 'All';
+      let quizCountPref = '10';
+      let quizQuestions = [];
+      let quizIdx = 0;
+      let quizScore = 0;
+      let quizMissed = [];
+      let quizAnswered = false;
+      let quizActive = false;
+      let showMissed = false;
+
+      function startQuiz() {
+        const pool = quizCat === 'All' ? QUIZ_BANK : QUIZ_BANK.filter(q => q.cat === quizCat);
+        const count = quizCountPref === 'all' ? pool.length : Math.min(Number(quizCountPref), pool.length);
+        quizQuestions = shuffle(pool).slice(0, count);
+        quizIdx = 0;
+        quizScore = 0;
+        quizMissed = [];
+        quizAnswered = false;
+        quizActive = true;
+        showMissed = false;
+        renderQuiz();
+      }
+
+      function renderQuiz() {
+        if (!quizActive) {
+          const poolLen = (quizCat === 'All' ? QUIZ_BANK : QUIZ_BANK.filter(q => q.cat === quizCat)).length;
+          const bestText = state.quizBestPct === null ? '—' : `${state.quizBestPct}%`;
+          const catOpts = QUIZ_CATS.map(c => {
+            const n = (c === 'All' ? QUIZ_BANK : QUIZ_BANK.filter(q => q.cat === c)).length;
+            return `<option value="${escapeHtml(c)}" ${c === quizCat ? 'selected' : ''}>${escapeHtml(c)} (${n})</option>`;
+          }).join('');
+
+          quizContainer.innerHTML = `
+            <div class="card stack" style="text-align:center;">
+              <div>
+                <h2 style="font-size:1.15rem;font-weight:800;color:var(--text-white);">CCEECC Mock Quiz</h2>
+                <p class="section-sub" style="margin-top:4px;">${QUIZ_BANK.length} realistic UK-accurate questions across 8 topics.</p>
+              </div>
+
+              <div class="grid-2" style="max-width:300px;margin:0 auto;width:100%;">
+                <div class="stat-box">
+                  <span class="stat-label">Best Score</span>
+                  <span class="stat-val" style="color:var(--emerald-light);">${bestText}</span>
+                </div>
+                <div class="stat-box">
+                  <span class="stat-label">Attempts</span>
+                  <span class="stat-val">${state.quizAttempts}</span>
+                </div>
+              </div>
+
+              <div class="stack-sm" style="text-align:left;max-width:380px;margin:0 auto;width:100%;">
+                <div>
+                  <label for="quiz-cat-select" class="field-label">Topic Filter</label>
+                  <select id="quiz-cat-select" class="field-select">${catOpts}</select>
+                </div>
+                <div>
+                  <span class="field-label">Number of Questions</span>
+                  <div class="segmented">
+                    <button type="button" data-qcount="10" class="seg-btn ${quizCountPref === '10' ? 'active' : ''}">10</button>
+                    <button type="button" data-qcount="20" class="seg-btn ${quizCountPref === '20' ? 'active' : ''}">20</button>
+                    <button type="button" data-qcount="all" class="seg-btn ${quizCountPref === 'all' ? 'active' : ''}">All (${poolLen})</button>
+                  </div>
+                </div>
+              </div>
+
+              <button type="button" id="quiz-start-btn" class="btn btn-primary btn-full" style="max-width:380px;margin:0 auto;">
+                Start Quiz (${quizCountPref === 'all' ? poolLen : Math.min(Number(quizCountPref), poolLen)} Questions)
+              </button>
+            </div>
+          `;
+          return;
+        }
+
+        if (quizIdx >= quizQuestions.length) {
+          const total = quizQuestions.length;
+          const pct = Math.round((quizScore / total) * 100);
+          const passed = pct >= 80;
+          const missedHtml = showMissed && quizMissed.length > 0 ? `
+            <div class="stack-xs" style="margin-top:12px;">
+              ${quizMissed.map(m => `
+                <div class="missed-item">
+                  <p style="font-weight:700;color:var(--text-white);margin-bottom:4px;">${escapeHtml(m.q)}</p>
+                  <p style="color:var(--rose-light);">Your answer: ${escapeHtml(m.opts[m.chosen])}</p>
+                  <p style="color:var(--emerald-light);font-weight:600;">Correct: ${escapeHtml(m.opts[m.ans])}</p>
+                  <p style="color:var(--text-muted);margin-top:4px;">${escapeHtml(m.exp)}</p>
+                </div>
+              `).join('')}
+            </div>
+          ` : '';
+
+          quizContainer.innerHTML = `
+            <div class="card stack" style="text-align:center;border-color:${passed ? 'var(--emerald-border)' : 'var(--amber-border)'};">
+              <div>
+                <span class="badge ${passed ? 'badge-emerald' : 'badge-amber'}">${passed ? 'Strong Pass (80%+ Target)' : 'Keep Drilling (Target: 80%)'}</span>
+              </div>
+              <div>
+                <p class="mono" style="font-size:2.4rem;font-weight:800;color:var(--text-white);line-height:1.1;">${quizScore} / ${total}</p>
+                <p style="font-size:0.8rem;color:var(--text-muted);margin-top:4px;">${pct}% · Best: ${state.quizBestPct}%</p>
+              </div>
+              <div class="row" style="max-width:340px;margin:0 auto;width:100%;">
+                <button type="button" id="quiz-start-btn" class="btn btn-primary" style="flex:1;">New Quiz</button>
+                <button type="button" id="quiz-home-btn" class="btn btn-secondary">Setup</button>
+              </div>
+              ${quizMissed.length > 0 ? `
+                <button type="button" id="quiz-toggle-missed" class="btn btn-danger-soft btn-sm" style="max-width:340px;margin:0 auto;width:100%;">
+                  ${showMissed ? 'Hide Missed Questions' : `Review Missed Questions (${quizMissed.length})`}
+                </button>
+              ` : ''}
+              ${missedHtml}
+            </div>
+          `;
+          return;
+        }
+
+        const q = quizQuestions[quizIdx];
+        const pct = Math.round((quizIdx / quizQuestions.length) * 100);
+        const optsHtml = q.opts.map((opt, i) => `
+          <button type="button" data-opt="${i}" class="quiz-opt">
+            <span class="mono" style="font-weight:800;color:var(--text-muted);flex-shrink:0;">${String.fromCharCode(65 + i)}.</span>
+            <span>${escapeHtml(opt)}</span>
+          </button>
+        `).join('');
+
+        quizContainer.innerHTML = `
+          <div class="card stack">
+            <div class="stack-xs">
+              <div class="row-between mono" style="font-size:0.75rem;">
+                <span style="color:var(--amber-light);font-weight:800;">Question ${quizIdx + 1} / ${quizQuestions.length}</span>
+                <span style="color:var(--text-muted);">Score: ${quizScore}</span>
+              </div>
+              <div class="progress-track thin">
+                <div class="progress-fill amber" style="width:${pct}%"></div>
+              </div>
+              <span style="font-size:0.65rem;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-muted);font-weight:700;">${escapeHtml(q.cat)}</span>
+            </div>
+
+            <h3 style="font-size:0.96rem;font-weight:700;color:var(--text-white);line-height:1.4;">${escapeHtml(q.q)}</h3>
+            <div class="stack-xs">${optsHtml}</div>
+            <div id="quiz-feedback" class="feedback-box hidden"></div>
+            <button type="button" id="quiz-next-btn" class="btn btn-primary btn-full hidden">
+              ${quizIdx === quizQuestions.length - 1 ? 'View Results' : 'Next Question →'}
+            </button>
+          </div>
+        `;
+      }
+
+      quizContainer.addEventListener('change', (e) => {
+        if (e.target.id === 'quiz-cat-select') {
+          quizCat = e.target.value;
+          renderQuiz();
+        }
+      });
+
+      quizContainer.addEventListener('click', (e) => {
+        const countBtn = e.target.closest('[data-qcount]');
+        if (countBtn) { quizCountPref = countBtn.dataset.qcount; renderQuiz(); return; }
+        if (e.target.closest('#quiz-start-btn')) { startQuiz(); return; }
+        if (e.target.closest('#quiz-home-btn')) { quizActive = false; renderQuiz(); return; }
+        if (e.target.closest('#quiz-toggle-missed')) { showMissed = !showMissed; renderQuiz(); return; }
+
+        const optBtn = e.target.closest('.quiz-opt');
+        if (optBtn && !quizAnswered) {
+          quizAnswered = true;
+          const chosen = Number(optBtn.dataset.opt);
+          const q = quizQuestions[quizIdx];
+          const isCorrect = chosen === q.ans;
+          if (isCorrect) quizScore++;
+          else quizMissed.push({ ...q, chosen });
+
+          quizContainer.querySelectorAll('.quiz-opt').forEach((b, i) => {
+            b.disabled = true;
+            if (i === q.ans) b.classList.add('correct');
+            else if (i === chosen && !isCorrect) b.classList.add('wrong');
+            else b.classList.add('dim');
+          });
+
+          const fb = document.getElementById('quiz-feedback');
+          fb.className = `feedback-box ${isCorrect ? 'correct' : 'wrong'}`;
+          fb.innerHTML = `<strong>${isCorrect ? 'Correct!' : 'Incorrect.'}</strong> ${escapeHtml(q.exp)}`;
+          document.getElementById('quiz-next-btn').classList.remove('hidden');
+          return;
+        }
+
+        if (e.target.closest('#quiz-next-btn')) {
+          quizIdx++;
+          quizAnswered = false;
+          if (quizIdx >= quizQuestions.length) {
+            state.quizAttempts++;
+            const pct = Math.round((quizScore / quizQuestions.length) * 100);
+            if (state.quizBestPct === null || pct > state.quizBestPct) state.quizBestPct = pct;
+            saveState();
+          }
+          renderQuiz();
+        }
+      });
+
+      /* =====================================================================
+       * 11. TAB 5: CALCULATORS (Ohm's Law + Series/Parallel Resistors)
+       * ===================================================================== */
+      const inV = document.getElementById('calc-v');
+      const inI = document.getElementById('calc-i');
+      const inR = document.getElementById('calc-r');
+      const inP = document.getElementById('calc-p');
+      const calcOutput = document.getElementById('calc-output');
+
+      const fmt = n => Number(n.toFixed(2)).toString();
+
+      function clearCalc() {
+        [inV, inI, inR, inP].forEach(el => { el.value = ''; el.classList.remove('computed'); });
+        calcOutput.classList.add('hidden');
+      }
+
+      function runCalc() {
+        [inV, inI, inR, inP].forEach(el => el.classList.remove('computed'));
+        const v = inV.value.trim() !== '' ? parseFloat(inV.value) : null;
+        const i = inI.value.trim() !== '' ? parseFloat(inI.value) : null;
+        const r = inR.value.trim() !== '' ? parseFloat(inR.value) : null;
+        const p = inP.value.trim() !== '' ? parseFloat(inP.value) : null;
+
+        const filled = [v, i, r, p].filter(x => x !== null && !Number.isNaN(x));
+        if (filled.length !== 2) {
+          calcOutput.className = 'feedback-box wrong mono';
+          calcOutput.textContent = 'Enter exactly 2 values (clear the others first).';
+          return;
+        }
+        if (filled.some(x => x <= 0)) {
+          calcOutput.className = 'feedback-box wrong mono';
+          calcOutput.textContent = 'Values must be greater than zero.';
+          return;
+        }
+
+        let resV = v, resI = i, resR = r, resP = p;
+        const formulas = [], computed = [];
+
+        if (v !== null && i !== null) {
+          resR = v / i; resP = v * i;
+          formulas.push(`R = V / I = ${fmt(v)} / ${fmt(i)} = ${fmt(resR)} Ω`);
+          formulas.push(`P = V × I = ${fmt(v)} × ${fmt(i)} = ${fmt(resP)} W`);
+          computed.push(inR, inP);
+        } else if (v !== null && r !== null) {
+          resI = v / r; resP = (v * v) / r;
+          formulas.push(`I = V / R = ${fmt(v)} / ${fmt(r)} = ${fmt(resI)} A`);
+          formulas.push(`P = V² / R = ${fmt(v)}² / ${fmt(r)} = ${fmt(resP)} W`);
+          computed.push(inI, inP);
+        } else if (v !== null && p !== null) {
+          resI = p / v; resR = (v * v) / p;
+          formulas.push(`I = P / V = ${fmt(p)} / ${fmt(v)} = ${fmt(resI)} A`);
+          formulas.push(`R = V² / P = ${fmt(v)}² / ${fmt(p)} = ${fmt(resR)} Ω`);
+          computed.push(inI, inR);
+        } else if (i !== null && r !== null) {
+          resV = i * r; resP = i * i * r;
+          formulas.push(`V = I × R = ${fmt(i)} × ${fmt(r)} = ${fmt(resV)} V`);
+          formulas.push(`P = I² × R = ${fmt(i)}² × ${fmt(r)} = ${fmt(resP)} W`);
+          computed.push(inV, inP);
+        } else if (i !== null && p !== null) {
+          resV = p / i; resR = p / (i * i);
+          formulas.push(`V = P / I = ${fmt(p)} / ${fmt(i)} = ${fmt(resV)} V`);
+          formulas.push(`R = P / I² = ${fmt(p)} / ${fmt(i)}² = ${fmt(resR)} Ω`);
+          computed.push(inV, inR);
+        } else {
+          resV = Math.sqrt(p * r); resI = Math.sqrt(p / r);
+          formulas.push(`V = √(P × R) = ${fmt(resV)} V`);
+          formulas.push(`I = √(P / R) = ${fmt(resI)} A`);
+          computed.push(inV, inI);
+        }
+
+        inV.value = fmt(resV); inI.value = fmt(resI); inR.value = fmt(resR); inP.value = fmt(resP);
+        computed.forEach(el => el.classList.add('computed'));
+        calcOutput.className = 'feedback-box correct mono';
+        calcOutput.innerHTML = formulas.map(f => `<div>${escapeHtml(f)}</div>`).join('');
+      }
+
+      document.getElementById('calc-submit').addEventListener('click', runCalc);
+      document.getElementById('calc-clear').addEventListener('click', clearCalc);
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          clearCalc();
+          const k = btn.dataset.preset;
+          if (k === 'boiler') { inV.value = 230; inP.value = 3000; }
+          else if (k === 'kettle') { inV.value = 230; inP.value = 2200; }
+          else if (k === 'element') { inV.value = 230; inP.value = 1500; }
+          else if (k === 'toaster') { inV.value = 230; inI.value = 10; }
+          runCalc();
+        });
+      });
+
+      // Series / Parallel Resistor Calculator
+      const resInput = document.getElementById('res-input');
+      const resOutput = document.getElementById('res-output');
+      const resError = document.getElementById('res-error');
+
+      document.getElementById('res-calc-btn').addEventListener('click', () => {
+        const vals = resInput.value.split(/[\s,]+/).map(Number).filter(n => !Number.isNaN(n) && n > 0);
+        if (vals.length < 2) {
+          resOutput.classList.add('hidden');
+          resError.textContent = 'Enter at least 2 positive resistor values separated by commas.';
+          resError.classList.remove('hidden');
+          return;
+        }
+        resError.classList.add('hidden');
+        const series = vals.reduce((a, b) => a + b, 0);
+        const parallel = 1 / vals.reduce((a, b) => a + 1 / b, 0);
+        resOutput.innerHTML = `
+          <div class="stat-box" style="border-color:var(--amber-border);">
+            <span class="stat-label">Series Total</span>
+            <span class="stat-val" style="color:var(--amber-light);">${fmt(series)} Ω</span>
+          </div>
+          <div class="stat-box" style="border-color:var(--emerald-border);">
+            <span class="stat-label">Parallel Total</span>
+            <span class="stat-val" style="color:var(--emerald-light);">${fmt(parallel)} Ω</span>
+          </div>
+        `;
+        resOutput.classList.remove('hidden');
+      });
+
+      /* =====================================================================
+       * 12. SETTINGS MODAL (EXPORT / IMPORT / RESET)
+       * ===================================================================== */
+      const settingsModal = document.getElementById('settings-modal');
+      const settingsStats = document.getElementById('settings-stats');
+      const settingsFeedback = document.getElementById('settings-feedback');
+      const resetConfirmBox = document.getElementById('reset-confirm-box');
+      const importFileInput = document.getElementById('import-file-input');
+
+      function showSettingsMsg(text, isError = false) {
+        settingsFeedback.textContent = text;
+        settingsFeedback.style.color = isError ? 'var(--rose-light)' : 'var(--emerald-light)';
+        settingsFeedback.classList.remove('hidden');
+      }
+
+      function openSettings() {
+        resetConfirmBox.classList.add('hidden');
+        settingsFeedback.classList.add('hidden');
+        settingsStats.innerHTML = `
+          <div class="stat-box"><span class="stat-label">Plan Days</span><span class="stat-val">${state.checkedDays.length} / 20</span></div>
+          <div class="stat-box"><span class="stat-label">Cards Mastered</span><span class="stat-val" style="color:var(--emerald-light);">${getMasteredCount()} / ${FLASHCARDS.length}</span></div>
+          <div class="stat-box"><span class="stat-label">Quiz Best</span><span class="stat-val" style="color:var(--amber-light);">${state.quizBestPct === null ? '—' : state.quizBestPct + '%'}</span></div>
+          <div class="stat-box"><span class="stat-label">Isolation Drills</span><span class="stat-val">${state.isoCompleted}</span></div>
+        `;
+        settingsModal.classList.remove('hidden');
+      }
+
+      function closeSettings() { settingsModal.classList.add('hidden'); }
+
+      document.getElementById('btn-open-settings').addEventListener('click', openSettings);
+      document.getElementById('btn-close-settings').addEventListener('click', closeSettings);
+      settingsModal.addEventListener('click', (e) => { if (e.target === settingsModal) closeSettings(); });
+
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `cceecc-prep-backup-${state.examDate}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showSettingsMsg('Progress JSON downloaded!');
+      });
+
+      document.getElementById('btn-import-json').addEventListener('click', () => importFileInput.click());
+      importFileInput.addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            if (!parsed || typeof parsed !== 'object') throw new Error('Invalid');
+            state = { ...createDefaultState(), ...parsed };
+            if (!Array.isArray(state.checkedDays)) state.checkedDays = [];
+            if (!state.cards || typeof state.cards !== 'object') state.cards = {};
+            saveState();
+            renderPlan();
+            resetIsolation();
+            renderFlashcards();
+            quizActive = false;
+            renderQuiz();
+            openSettings();
+            showSettingsMsg('Progress imported successfully!');
+          } catch {
+            showSettingsMsg('Invalid JSON backup file.', true);
+          }
+          importFileInput.value = '';
+        };
+        reader.readAsText(file);
+      });
+
+      document.getElementById('btn-reset-progress').addEventListener('click', () => resetConfirmBox.classList.remove('hidden'));
+      document.getElementById('btn-cancel-reset').addEventListener('click', () => resetConfirmBox.classList.add('hidden'));
+      document.getElementById('btn-confirm-reset').addEventListener('click', () => {
+        state = createDefaultState();
+        saveState();
+        openPhases.clear();
+        openPhases.add('p1');
+        renderPlan();
+        resetIsolation();
+        cardIndex = 0;
+        renderFlashcards();
+        quizActive = false;
+        renderQuiz();
+        openSettings();
+        showSettingsMsg('All progress has been reset.');
+      });
+
+      /* =====================================================================
+       * 13. INITIAL RENDER
+       * ===================================================================== */
+      updateHeader();
+      renderPlan();
+      resetIsolation();
+      renderFlashcards();
+      renderQuiz();
+    })();
+  </script>
+</body>
+</html>
